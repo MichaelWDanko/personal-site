@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>From Orchestrator to Team Leader | Michael W. Danko</title>
+    <meta
+      name="description"
+      content="A plain-English look at a fixed-team way to run work across several AI agents: designate each goal first, then use a team leader to keep the work moving and bring the results together."
+    />
+    <link rel="canonical" href="https://michaelwdanko.com/team-leader-approach.html" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://michaelwdanko.com/team-leader-approach.html" />
+    <meta property="og:title" content="From Orchestrator to Team Leader | Michael W. Danko" />
+    <meta
+      property="og:description"
+      content="A plain-English look at a fixed-team way to run work across several AI agents: clear goals, active follow-through, and one leader responsible for the result."
+    />
+    <meta property="og:image" content="https://michaelwdanko.com/images/site-social-card.png" />
+    <meta property="og:image:alt" content="Michael W. Danko: Complex problems. Simple solutions." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://michaelwdanko.com/team-leader-approach.html" />
+    <meta name="twitter:title" content="From Orchestrator to Team Leader | Michael W. Danko" />
+    <meta
+      name="twitter:description"
+      content="A plain-English look at a fixed-team way to run work across several AI agents: clear goals, active follow-through, and one leader responsible for the result."
+    />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/site-social-card.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko: Complex problems. Simple solutions." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="article-page">
+    <div class="texture" aria-hidden="true"></div>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+
+    <main class="container whitepaper-main">
+      <section class="hero whitepaper-hero reveal">
+        <div>
+          <p class="kicker">AI Workflow Draft</p>
+          <h1>From orchestrator<br />to <em>team leader</em></h1>
+        </div>
+        <p class="lead">
+          I am testing a different way to run work across several AI agents: designate the team and give each agent a clear goal. A team
+          leader then keeps the work moving, sorts out dependencies, and brings the results together.
+        </p>
+        <div class="whitepaper-meta" aria-label="Page topics">
+          <span class="meta-pill">AI workflows</span>
+          <span class="meta-pill">Team coordination</span>
+          <span class="meta-pill">Clear goals</span>
+          <span class="meta-pill">Product leadership</span>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#approach">See the approach</a>
+          <a class="btn btn-ghost" href="#tradeoffs">Weigh the tradeoffs</a>
+        </div>
+      </section>
+
+      <article class="article-panel reveal delay-1">
+        <div class="article-prose">
+          <p>
+            Most multi-agent systems start with one model and one end goal. It breaks the job into smaller tasks, starts other agents, and
+            then joins their answers into a final response. The team grows from the first model’s plan. This is a sensible start: one
+            model sees the whole request, the smaller agents can work at the same time, and the user has one place to get the answer.
+          </p>
+          <p>
+            I am building a small experiment I call the <strong>3 task orchestrator</strong>. It is simple by design, but it has raised a
+            different question: what if the team is chosen before the work starts? Instead of asking one agent to create more agents, we
+            can designate the team, give each agent one goal, and give a team leader responsibility for the work between those goals.
+          </p>
+          <div class="callout">
+            <p>
+              <strong>My current idea:</strong> set up a small team first. Give each agent one clear brief. Do not ask those agents to spawn
+              more agents. The team leader is a role in the team, not a factory for creating more agents.
+            </p>
+          </div>
+
+          <h2 id="approach">The usual orchestration model</h2>
+          <p>
+            In the usual model, the main model does nearly everything. It reads the request, decides which other agents to create, writes
+            their prompts, waits for the results, and puts the answer together. The other agents do useful work, but the first model
+            remains the planner and the final decision-maker.
+          </p>
+
+          <div class="process-map process-map-usual" aria-label="The usual orchestration flow">
+            <div class="process-map-header">
+              <p class="process-map-kicker">Usual model</p>
+              <p class="process-map-title">One model carries the whole job.</p>
+            </div>
+            <div class="process-track">
+              <div class="process-node">
+                <p class="process-node-label">Request</p>
+                <h3>Set the goal</h3>
+                <p>The main model carries the full request and decides what “done” should look like.</p>
+              </div>
+              <div class="process-node">
+                <p class="process-node-label">Split</p>
+                <h3>Break up the job</h3>
+                <p>It turns the goal into smaller prompts as the work starts.</p>
+              </div>
+              <div class="process-node">
+                <p class="process-node-label">Return</p>
+                <h3>Collect results</h3>
+                <p>Other agents send back answers, files, or status for review.</p>
+              </div>
+              <div class="process-node">
+                <p class="process-node-label">Answer</p>
+                <h3>Put it together</h3>
+                <p>The main model settles conflicts, fills gaps, and answers the user.</p>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            This works well when the task is short, the boundaries are clear, and one model can follow the work from start to finish. It
+            becomes harder when the work starts to look like a real project. One model must choose the team, write the goals, manage the
+            work, review the results, and combine them. An agent may finish its task while the larger job is still off track.
+          </p>
+
+          <h2>The team leader approach</h2>
+          <p>
+            The team leader approach starts with a fixed team. The agents and their goals are designated before the run begins. No agent
+            creates another agent. Each one works on its own goal and reports its result or its block.
+          </p>
+          <p>
+            The team leader has a different job from the other agents. It does not create the team. It watches which goals are complete,
+            which are blocked, and which results need another pass. If one task depends on another, the leader handles the handoff or asks
+            for the missing piece. It keeps the team aimed at the larger result.
+          </p>
+
+          <div class="process-map process-map-leader" aria-label="The team leader flow">
+            <div class="process-map-header">
+              <p class="process-map-kicker">Fixed team</p>
+              <p class="process-map-title">Each agent has a designated job.</p>
+            </div>
+            <div class="process-track">
+              <div class="process-node">
+                <p class="process-node-label">Designate</p>
+                <h3>Set the team and goals</h3>
+                <p>The setup names the team before the run and gives each agent one defined job.</p>
+              </div>
+              <div class="process-node">
+                <p class="process-node-label">Work</p>
+                <h3>Agents work alone</h3>
+                <p>No worker creates another agent. Each one reports its result or its block.</p>
+              </div>
+              <div class="process-node">
+                <p class="process-node-label">Lead</p>
+                <h3>Keep the work moving</h3>
+                <p>The leader finds missing inputs, stalled tasks, repeated work, and open decisions.</p>
+              </div>
+              <div class="process-node">
+                <p class="process-node-label">Join</p>
+                <h3>Check the whole result</h3>
+                <p>The leader checks the pieces against the original problem and owns the handoff.</p>
+              </div>
+            </div>
+          </div>
+
+          <h2>Why the goal-writer skill matters</h2>
+          <p>
+            A team leader cannot do much with a vague request. “Look into the API” is not a useful handoff between two agents any more than
+            it is between two developers. The worker needs to know what to make, what counts as proof, what it must not change, and what
+            to report if it cannot finish.
+          </p>
+          <p>
+            This is where the goal-writer skill helps. It turns a loose request into a short brief that another agent can act on and a
+            person can check. It asks for the end state, the test for success, the proof to collect, the limits to respect, and the rule
+            for work that stops before it is done.
+          </p>
+
+          <div class="prompt-grid">
+            <section class="prompt-card">
+              <p class="prompt-label">Example agent handoff</p>
+              <h3>A brief an agent can use</h3>
+              <pre><code>Goal:
+Review the current onboarding flow and identify the three highest-risk points where a new user can get stuck.
+
+Success criteria:
+- Each risk is tied to a specific screen or transition.
+- The report separates observed behavior from inference.
+- The report recommends one next check for each risk.
+
+Evidence and review:
+- Inspect the relevant screens and current implementation.
+- Report the files, screenshots, or test steps used.
+
+Blocked handling:
+- If the flow cannot be reproduced, report the exact missing state and stop short of guessing.</code></pre>
+            </section>
+          </div>
+
+          <p>
+            The leader does not need to watch every move. It needs a clear way to check whether the work is moving and whether the result
+            is good enough to use. Clear goals let agents work on their own because the limits are plain.
+          </p>
+
+          <h2>How people can use this kind of flow</h2>
+          <p>
+            An agentic flow is simply a set of jobs passed between models, tools, and people. It does not need a large group of agents.
+            The useful question is not how many agents to add. It is which parts of the work can have clear owners and clear results.
+          </p>
+          <ul>
+            <li><strong>Start with the final result:</strong> name the answer, file, decision, or change that should exist at the end.</li>
+            <li><strong>Choose a small team:</strong> assign only the roles the work needs. Keep the team fixed while the flow runs.</li>
+            <li><strong>Write one goal per agent:</strong> give each agent a job, a test for success, limits, and a way to report a block.</li>
+            <li><strong>Give the leader a shared view:</strong> let it see task status and results without asking it to redo each agent’s work.</li>
+            <li><strong>Review the whole result:</strong> the leader checks whether the separate answers solve the original problem together.</li>
+          </ul>
+          <p>
+            The same pattern could support research, product work, or a hard decision. One agent might gather evidence, another might look
+            for risks, and another might turn the findings into a draft. In a product task, separate agents might review the requirements,
+            make the change, and test it. The team leader keeps those jobs connected without asking any worker to create another worker.
+          </p>
+
+          <h2>Why this looks familiar to me as a product owner</h2>
+          <p>
+            This model feels familiar because it looks like part of my job as a product owner. I do not write every line. I help developers
+            understand the goal, agree on the work, deal with dependencies, and keep the original problem in view while they build.
+          </p>
+          <p>
+            Much of this work happens between tasks. I check whether two implementations fit, notice when one team is waiting on another,
+            make tradeoffs clear, and ask whether the finished work solves the problem we started with. Those are judgment and follow-up
+            tasks, not just task assignment.
+          </p>
+          <p>
+            A team leader for agents would do much the same. It would give each specialist enough context to work without making every
+            agent learn the whole project. It would also keep the larger goal in view when the answers do not fit together.
+          </p>
+
+          <h2>The 3 task orchestrator as a first test</h2>
+          <p>
+            I am starting with three tasks because I do not need a large group to test the idea. Three focused tasks should be enough to
+            show where the leader helps and keep the system small enough to understand.
+          </p>
+          <p>
+            I want to find out whether the leader can keep the work moving without slowing it down. Are the goals clear enough for agents
+            to work on their own? Do blocked states help? How much work does it take to combine the results into one answer?
+          </p>
+          <p>
+            The running system will answer questions that a diagram cannot. Does the leader know when a task is done? Can it spot a result
+            that meets the small goal but misses the larger one? Can it handle a dependency without rewriting every task? Those answers
+            will show whether this helps or only adds another layer of prompts.
+          </p>
+
+          <h2 id="tradeoffs">The tradeoffs</h2>
+          <p>
+            I do not think the team leader model should replace the usual model everywhere. The choice depends on the work. A simple task
+            may be best handled by one model that makes a quick plan and collects the answer. A longer job may need a leader who is
+            responsible for keeping the work moving and making the results fit.
+          </p>
+          <p>
+            The comparison below is a first guess, not a test result. The 3 task orchestrator should make some of these differences easier
+            to measure.
+          </p>
+
+          <div class="tech-table-wrap">
+            <table class="tech-table">
+              <caption class="sr-only">Comparison of the team leader and usual orchestration models</caption>
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Team leader</th>
+                  <th>Usual orchestrator</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Core responsibility</td>
+                  <td>Coordinate a fixed team, each with a designated goal.</td>
+                  <td>Choose sub-agents, assign work, and put the responses together.</td>
+                </tr>
+                <tr>
+                  <td>Agent handoff</td>
+                  <td>A goal assigned before the run; the agent does not create another agent.</td>
+                  <td>A smaller prompt created by the parent model during the run.</td>
+                </tr>
+                <tr>
+                  <td>Main strength</td>
+                  <td>Clear roles, fixed handoffs, and a leader focused on the whole job.</td>
+                  <td>Flexibility when the work changes as the model explores it.</td>
+                </tr>
+                <tr>
+                  <td>Main cost</td>
+                  <td>More setup before the run and less freedom to add new workers.</td>
+                  <td>The parent model can take on too much or hide weak handoffs behind a smooth answer.</td>
+                </tr>
+                <tr>
+                  <td>Best fit</td>
+                  <td>Work with known pieces, clear goals, and a final step that joins them.</td>
+                  <td>Work where the plan must change as new tasks appear.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Where the fixed team can be better</h3>
+          <p>
+            The fixed team trades some flexibility for clarity. When the jobs are known before the run, people can inspect the goals,
+            change them, and understand who owns each part before any work begins.
+          </p>
+          <ul>
+            <li><strong>Clearer roles:</strong> each agent has one job, and the team leader has a different one.</li>
+            <li><strong>Better handoffs:</strong> goals are written before the run, so agents know what to do and what to report.</li>
+            <li><strong>More independence:</strong> agents can work on their own goals without opening a new chain of agents.</li>
+            <li><strong>Clearer review:</strong> the leader can compare the work against the same larger result throughout the run.</li>
+          </ul>
+
+          <h3>What the fixed team gives up</h3>
+          <p>
+            The usual model can change its plan as it learns. The fixed team cannot do that as freely. If a new task appears, someone must
+            decide whether to stop, change an existing goal, or add a person to the team.
+          </p>
+          <ul>
+            <li><strong>More work up front:</strong> someone must choose the team and write good goals before the run.</li>
+            <li><strong>A new bottleneck:</strong> the team leader can slow everything down if every decision has to pass through it.</li>
+            <li><strong>More ways to fail:</strong> stale status, poor handoffs, and mistakes when joining the results are harder to find.</li>
+            <li><strong>Less flexibility:</strong> a fixed team may not have the right worker when a new task appears.</li>
+          </ul>
+
+          <h2>Not every problem needs a team</h2>
+          <p>
+            Calling it a “team leader” can make the design sound grander than it is. More agents do not create better work by themselves.
+            If the tasks depend on one another, if their boundaries are unclear, or if the right tasks are not known at the start, a fixed
+            team may only add time and confusion.
+          </p>
+          <p>
+            The model is most useful when the work has separate pieces that can be named in advance: research that can happen at the same
+            time, code owned by different specialists, tests that can run on their own, or decisions that must be brought back to one
+            product goal. The leader should make those pieces easier to manage, not create new agents when the plan changes.
+          </p>
+
+          <h2>What I am watching next</h2>
+          <p>
+            The next step is not to add more agents during the run. It is to watch the fixed team work. I want to see how the leader
+            reports progress, handles a partial result, asks for help, and decides when the result is ready for a person to review.
+          </p>
+          <p>
+            I also want to compare its cost with that of a simpler orchestrator doing the same work. This design must earn the extra work.
+            If choosing the team and goals up front does not make the result more correct, clear, or useful, I will drop it.
+          </p>
+
+          <div class="callout">
+            <p>
+              <strong>The short version:</strong> the usual model is one agent that plans the work and creates more agents. The team leader
+              approach starts with a set team, gives each agent one goal, and keeps one leader responsible for progress, handoffs, and the
+              final result.
+            </p>
+          </div>
+
+          <h2>Bottom line</h2>
+          <p>
+            I am not trying to make AI systems look like companies. I want a better way to run work that already behaves like a project:
+            separate jobs, clear owners, dependencies, and one result.
+          </p>
+          <p>
+            A clear goal lets one agent work on its own. A good team leader keeps those jobs aimed at the same result. The 3 task
+            orchestrator is my first test of whether a fixed team works better than one model planning, creating workers, and joining every
+            answer on its own.
+          </p>
+          <p>
+            I am still testing the idea. The code will show where it works, where it fails, and whether the extra work is worth the cost.
+            That is what I want to find out.
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer>
+      <p>© <span id="year"></span> Michael W. Danko</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
