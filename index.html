@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20260720-1" />
+    <link rel="stylesheet" href="styles.css?v=20260723-3" />
   </head>
   <body>
     <div class="ambient" aria-hidden="true"></div>
@@ -45,6 +45,15 @@
         </div>
         <div class="hero-portrait reveal" aria-label="Portrait of Michael Danko with Jax">
           <div class="portrait-frame"><img src="images/profile-photo2.jpeg" alt="Michael Danko with Jax" /></div>
+          <div class="canvasui-demo" data-ripple-panel>
+            <div class="canvasui-ring-layer" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="canvasui-demo-copy">
+              <span>Canvas UI experiment</span>
+              <strong>Make a wave.</strong>
+              <small>The surface moves on its own. Click anywhere to disturb it.</small>
+            </div>
+            <button type="button" data-ripple-trigger>Try it</button>
+          </div>
           <div class="portrait-note note-two"><span>01</span> Product<br /><span>02</span> Systems<br /><span>03</span> AI</div>
         </div>
       </section>
@@ -65,12 +74,8 @@
             <div class="work-art research-art" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><strong>7B</strong><small>LOCAL / TESTED</small></div>
             <div class="work-copy"><p>Research · 2026</p><h3>Local AI,<br />Real Work</h3><p>A plain English benchmark of local models, their strengths, and why agentic work raises the bar.</p><span class="card-link">Read the paper ↗</span></div>
           </a>
-          <a class="work-card reveal" href="team-leader-approach.html" hidden>
-            <div class="work-art research-art" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><strong>3</strong><small>TEAM / LEAD</small></div>
-            <div class="work-copy"><p>Essay · 2026</p><h3>From Orchestrator<br />to Team Leader</h3><p>A working model for coordinating agents with tight goals, active follow-through, and product-owner thinking.</p><span class="card-link">Read the essay ↗</span></div>
-          </a>
-          <a class="work-card reveal" href="https://keystone.michaelwdanko.com" target="_blank" rel="noreferrer">
-            <div class="work-art keystone-art" aria-hidden="true">
+          <article class="work-card reveal">
+            <a class="work-art keystone-art" href="https://keystone.michaelwdanko.com" target="_blank" rel="noreferrer" aria-label="Visit the Keystone website">
               <div class="product-brand keystone-brand">
                 <span class="keystone-mark">K</span>
                 <div><strong>Keystone</strong><span>Feature contracts beside the code</span></div>
@@ -79,9 +84,9 @@
                 <div><span>feature-spec/Lending.Loans.md</span><span>plain Markdown</span></div>
                 <code><b># Lending.Loans</b><br /><br /><b>## Requirements</b><br />- Every active loan <strong>MUST</strong> identify the item and due date.<br />- An unavailable item <strong>MUST NOT</strong> be checked out.</code>
               </div>
-            </div>
-            <div class="work-copy"><p>Open source · In development</p><h3>Keystone</h3><p>A plain Markdown feature contract that helps people and coding agents keep essential requirements intact as code changes.</p><span class="card-link">Visit Keystone ↗</span></div>
-          </a>
+            </a>
+            <div class="work-copy"><p>Open source · v0.1.0 draft</p><h3>Keystone</h3><p>A plain Markdown feature contract that helps people and coding agents keep essential requirements intact as code changes.</p><div class="work-actions"><a class="card-link card-link-primary" href="https://github.com/MichaelWDanko/keystone-feature-spec" target="_blank" rel="noreferrer">View on GitHub ↗</a><a class="card-link" href="https://keystone.michaelwdanko.com" target="_blank" rel="noreferrer">Visit website ↗</a></div></div>
+          </article>
           <a class="work-card reveal" href="https://tether.michaelwdanko.com" target="_blank" rel="noreferrer">
             <div class="work-art tether-art" aria-hidden="true">
               <div class="product-brand tether-brand">
@@ -109,7 +114,7 @@
             </div>
             <div class="work-copy"><p>iOS app · Shipped</p><h3>TurfNote</h3><p>A lawn logbook that keeps the history and context behind the next yard decision.</p><span class="card-link">Visit TurfNote ↗</span></div>
           </a>
-          <article class="work-card reveal" hidden>
+          <a class="work-card reveal" href="https://covemail.michaelwdanko.com" target="_blank" rel="noreferrer">
             <div class="work-art cove-art" aria-hidden="true">
               <div class="product-brand cove-brand">
                 <img src="images/cove-mail-app-icon.svg" alt="" />
@@ -120,13 +125,14 @@
                 <div class="cove-messages"><strong>Project notes for review</strong><span></span><span></span></div>
               </div>
             </div>
-            <div class="work-copy"><p>macOS app · In development</p><h3>Cove Mail</h3><p>A calm email client that keeps your mail local, supports focused review, and gives AI careful permissions.</p></div>
-          </article>
+            <div class="work-copy"><p>macOS app · In development</p><h3>Cove Mail</h3><p>A calm email client that keeps your mail local, supports focused review, and gives AI careful permissions.</p><span class="card-link">Visit Cove Mail ↗</span></div>
+          </a>
         </div>
       </section>
 
     </main>
     <footer><p>Michael W. Danko</p><p>© <span id="year"></span> · Charlotte, North Carolina</p><a href="#top">Back to top ↑</a></footer>
     <script src="script.js?v=20260716-2"></script>
+    <script src="canvas-effects.js?v=20260723-7"></script>
   </body>
 </html>

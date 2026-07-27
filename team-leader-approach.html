@@ -6,7 +6,7 @@
     <title>From Orchestrator to Team Leader | Michael W. Danko</title>
     <meta
       name="description"
-      content="A plain-English look at a fixed-team way to run work across several AI agents: designate each goal first, then use a team leader to keep the work moving and bring the results together."
+      content="A practical account of an alternative to writing one large orchestration prompt: let feature specifications define the work, start agents as those specifications become ready, and add coordination when they connect."
     />
     <link rel="canonical" href="https://michaelwdanko.com/team-leader-approach.html" />
 
@@ -15,7 +15,7 @@
     <meta property="og:title" content="From Orchestrator to Team Leader | Michael W. Danko" />
     <meta
       property="og:description"
-      content="A plain-English look at a fixed-team way to run work across several AI agents: clear goals, active follow-through, and one leader responsible for the result."
+      content="A practical account of an alternative to large parent prompts: feature specifications define the work, while coordination grows as those specifications connect."
     />
     <meta property="og:image" content="https://michaelwdanko.com/images/site-social-card.png" />
     <meta property="og:image:alt" content="Michael W. Danko: Complex problems. Simple solutions." />
@@ -27,7 +27,7 @@
     <meta name="twitter:title" content="From Orchestrator to Team Leader | Michael W. Danko" />
     <meta
       name="twitter:description"
-      content="A plain-English look at a fixed-team way to run work across several AI agents: clear goals, active follow-through, and one leader responsible for the result."
+      content="A practical account of an alternative to large parent prompts: feature specifications define the work, while coordination grows as those specifications connect."
     />
     <meta name="twitter:image" content="https://michaelwdanko.com/images/site-social-card.png" />
     <meta name="twitter:image:alt" content="Michael W. Danko: Complex problems. Simple solutions." />
@@ -48,12 +48,13 @@
     <main class="container whitepaper-main">
       <section class="hero whitepaper-hero reveal">
         <div>
-          <p class="kicker">AI Workflow Draft</p>
+          <p class="kicker">AI Workflow Pattern</p>
           <h1>From orchestrator<br />to <em>team leader</em></h1>
         </div>
         <p class="lead">
-          I am testing a different way to run work across several AI agents: designate the team and give each agent a clear goal. A team
-          leader then keeps the work moving, sorts out dependencies, and brings the results together.
+          I struggled to write prompts for large orchestrators that had to delegate a complete task to sub-agents. The alternative that
+          worked for me was to let feature specifications define the work, then add coordination when those specifications need to stay
+          aligned.
         </p>
         <div class="whitepaper-meta" aria-label="Page topics">
           <span class="meta-pill">AI workflows</span>
@@ -70,27 +71,32 @@
       <article class="article-panel reveal delay-1">
         <div class="article-prose">
           <p>
-            Most multi-agent systems start with one model and one end goal. It breaks the job into smaller tasks, starts other agents, and
-            then joins their answers into a final response. The team grows from the first model’s plan. This is a sensible start: one
-            model sees the whole request, the smaller agents can work at the same time, and the user has one place to get the answer.
+            I kept running into the same problem with large orchestrators. One parent model receives a broad goal and must decide how to
+            break it into tasks, write the sub-agent prompts, start the work, review the results, and combine them. The prompt has to
+            describe enough of the final outcome for the parent model to make good decisions. That is hard when the work is still taking
+            shape.
           </p>
           <p>
-            I am building a small experiment I call the <strong>3 task orchestrator</strong>. It is simple by design, but it has raised a
-            different question: what if the team is chosen before the work starts? Instead of asking one agent to create more agents, we
-            can designate the team, give each agent one goal, and give a team leader responsibility for the work between those goals.
+            The usual approach can work when the complete request is clear. But when I do not yet know every deliverable, I have found it
+            difficult to write one prompt that delegates the right work without creating unnecessary or conflicting tasks.
+          </p>
+          <p>
+            The alternative that worked for me is to let a feature specification define each task boundary. As each specification becomes
+            ready, its agent can start work without waiting for a parent model to design the entire delegation plan. When specifications
+            connect, a team leader coordinates the work between them.
           </p>
           <div class="callout">
             <p>
-              <strong>My current idea:</strong> set up a small team first. Give each agent one clear brief. Do not ask those agents to spawn
-              more agents. The team leader is a role in the team, not a factory for creating more agents.
+              <strong>The pattern:</strong> let a feature specification define the goal. Start its agent when the specification is ready.
+              When specifications share decisions or dependencies, bring them into a shared flow and add a team leader to coordinate them.
+              No agent creates another agent.
             </p>
           </div>
 
-          <h2 id="approach">The usual orchestration model</h2>
+          <h2 id="approach">Two ways to organize the work</h2>
           <p>
-            In the usual model, the main model does nearly everything. It reads the request, decides which other agents to create, writes
-            their prompts, waits for the results, and puts the answer together. The other agents do useful work, but the first model
-            remains the planner and the final decision-maker.
+            The difference is who defines the work. In the usual model, the parent model decides how to delegate. In this pattern, feature
+            specifications define the task boundaries, and the team leader connects them when the relationships become important.
           </p>
 
           <div class="process-map process-map-usual" aria-label="The usual orchestration flow">
@@ -102,7 +108,7 @@
               <div class="process-node">
                 <p class="process-node-label">Request</p>
                 <h3>Set the goal</h3>
-                <p>The main model carries the full request and decides what “done” should look like.</p>
+                <p>The parent model carries the full request and decides what “done” should look like.</p>
               </div>
               <div class="process-node">
                 <p class="process-node-label">Split</p>
@@ -124,46 +130,54 @@
 
           <p>
             This works well when the task is short, the boundaries are clear, and one model can follow the work from start to finish. It
-            becomes harder when the work starts to look like a real project. One model must choose the team, write the goals, manage the
-            work, review the results, and combine them. An agent may finish its task while the larger job is still off track.
+            becomes harder when the work starts to look like a real project. The parent model must choose the delegation, write the goals,
+            manage the work, review the results, and combine them. If the end state is not clear yet, it can create tasks that make sense
+            on their own but conflict when their results are combined.
           </p>
 
-          <h2>The team leader approach</h2>
+          <h2>The team leader pattern</h2>
           <p>
-            The team leader approach starts with a fixed team. The agents and their goals are designated before the run begins. No agent
-            creates another agent. Each one works on its own goal and reports its result or its block.
+            The team leader pattern starts with a feature specification, not a complete delegation plan. The specification defines a
+            bounded goal and gives an agent enough information to begin. Other specifications can become ready later. When they share a
+            decision, dependency, or deliverable, bring them into the shared flow and introduce a team leader to keep the work connected.
+            No agent creates another agent. Each one works on its specification and reports its result or its block.
           </p>
           <p>
-            The team leader has a different job from the other agents. It does not create the team. It watches which goals are complete,
-            which are blocked, and which results need another pass. If one task depends on another, the leader handles the handoff or asks
-            for the missing piece. It keeps the team aimed at the larger result.
+            The team leader has a different job from the other agents. It does not define the feature specifications or create more agents.
+            It watches which goals are complete, which are blocked, and which results need another pass. If one specification depends on
+            another, the leader handles the handoff or asks for the missing piece. It keeps the connected work aimed at the larger result.
+          </p>
+          <p>
+            This matters when the end state is not fully known at the beginning. The specifications let work begin as decisions become
+            clear. The leader gives later specifications a place to fit and surfaces conflicting assumptions before separate implementations
+            drift apart. It does not invent missing product decisions; it makes those decisions visible.
           </p>
 
           <div class="process-map process-map-leader" aria-label="The team leader flow">
             <div class="process-map-header">
-              <p class="process-map-kicker">Fixed team</p>
-              <p class="process-map-title">Each agent has a designated job.</p>
+              <p class="process-map-kicker">Growing team</p>
+              <p class="process-map-title">Coordination grows with the work.</p>
             </div>
             <div class="process-track">
               <div class="process-node">
-                <p class="process-node-label">Designate</p>
-                <h3>Set the team and goals</h3>
-                <p>The setup names the team before the run and gives each agent one defined job.</p>
+                <p class="process-node-label">Start</p>
+                <h3>Make one specification ready</h3>
+                <p>An agent can begin when its feature specification defines a bounded task.</p>
               </div>
               <div class="process-node">
-                <p class="process-node-label">Work</p>
-                <h3>Agents work alone</h3>
-                <p>No worker creates another agent. Each one reports its result or its block.</p>
+                <p class="process-node-label">Expand</p>
+                <h3>Make the next specification ready</h3>
+                <p>New work can start when its own specification is clear, without waiting for the whole project.</p>
               </div>
               <div class="process-node">
-                <p class="process-node-label">Lead</p>
-                <h3>Keep the work moving</h3>
-                <p>The leader finds missing inputs, stalled tasks, repeated work, and open decisions.</p>
+                <p class="process-node-label">Align</p>
+                <h3>Connect the specifications</h3>
+                <p>When specifications touch, the leader finds dependencies, conflicting assumptions, and open decisions.</p>
               </div>
               <div class="process-node">
                 <p class="process-node-label">Join</p>
-                <h3>Check the whole result</h3>
-                <p>The leader checks the pieces against the original problem and owns the handoff.</p>
+                <h3>Keep the deliverables coherent</h3>
+                <p>The leader checks the pieces against the shared result and owns the handoff.</p>
               </div>
             </div>
           </div>
@@ -175,9 +189,9 @@
             to report if it cannot finish.
           </p>
           <p>
-            This is where the goal-writer skill helps. It turns a loose request into a short brief that another agent can act on and a
-            person can check. It asks for the end state, the test for success, the proof to collect, the limits to respect, and the rule
-            for work that stops before it is done.
+            The feature specification defines the product boundary. The goal-writer skill turns that boundary into a short brief that an
+            agent can act on and a person can check. It asks for the end state, the check for success, the proof to collect, the limits to
+            respect, and the rule for work that stops before it is done.
           </p>
 
           <div class="prompt-grid">
@@ -202,8 +216,37 @@ Blocked handling:
           </div>
 
           <p>
-            The leader does not need to watch every move. It needs a clear way to check whether the work is moving and whether the result
-            is good enough to use. Clear goals let agents work on their own because the limits are plain.
+            The leader does not need to watch every move. It does need a clear way to see whether the work is moving and whether the result
+            is good enough to use. Clear goals let agents make progress on their assigned work because the limits are plain.
+          </p>
+
+          <h2>Where Keystone fits</h2>
+          <p>
+            This is the problem I am building <strong>Keystone</strong> to address. Keystone is a plain Markdown feature contract that sits
+            beside the code. It gives each deliverable a written boundary: what it must do, what it must not change, and how someone can
+            check the result.
+          </p>
+          <p>
+            When a Keystone specification is ready, an agent can start from it without waiting for a parent model to invent a task. As
+            more specifications become ready, they give the team leader something concrete to compare. The leader can find conflicting
+            requirements, connect related work, and show where a product decision is still missing.
+          </p>
+          <p>
+            Keystone does not replace the agents or the team leader. It gives them a shared reference. You can learn more at
+            <a href="https://keystone.michaelwdanko.com" target="_blank" rel="noreferrer">keystone.michaelwdanko.com</a> or view the
+            <a href="https://github.com/MichaelWDanko/keystone-feature-spec" target="_blank" rel="noreferrer">open-source repository</a>.
+          </p>
+
+          <h2>The harness is part of the pattern</h2>
+          <p>
+            A team leader cannot coordinate conversations it cannot see. The harness must expose the feature specifications, task status,
+            results, blocked states, and the decisions made in related conversations. Without that view, the leader is guessing or asking
+            every agent to repeat work that already happened elsewhere.
+          </p>
+          <p>
+            This does not depend on one model provider. A harness can support the pattern through shared task state, links between
+            conversations, messages, or an event log. The important part is that the leader can inspect the work that already exists before
+            it asks for another change.
           </p>
 
           <h2>How people can use this kind of flow</h2>
@@ -212,10 +255,11 @@ Blocked handling:
             The useful question is not how many agents to add. It is which parts of the work can have clear owners and clear results.
           </p>
           <ul>
-            <li><strong>Start with the final result:</strong> name the answer, file, decision, or change that should exist at the end.</li>
-            <li><strong>Choose a small team:</strong> assign only the roles the work needs. Keep the team fixed while the flow runs.</li>
-            <li><strong>Write one goal per agent:</strong> give each agent a job, a test for success, limits, and a way to report a block.</li>
-            <li><strong>Give the leader a shared view:</strong> let it see task status and results without asking it to redo each agent’s work.</li>
+            <li><strong>Make one feature specification ready:</strong> name the answer, file, decision, or change the current deliverable should produce.</li>
+            <li><strong>Start when the specification is ready:</strong> let its agent begin without waiting for every later deliverable to be defined.</li>
+            <li><strong>Connect related specifications:</strong> add a team leader when separate goals share decisions, dependencies, or a final result.</li>
+            <li><strong>Turn each specification into a clear goal:</strong> give the agent a success check, limits, and a way to report a block.</li>
+            <li><strong>Give the leader conversation visibility:</strong> let it see specifications, task status, results, and blocks without asking agents to repeat their work.</li>
             <li><strong>Review the whole result:</strong> the leader checks whether the separate answers solve the original problem together.</li>
           </ul>
           <p>
@@ -226,32 +270,31 @@ Blocked handling:
 
           <h2>Why this looks familiar to me as a product owner</h2>
           <p>
-            This model feels familiar because it looks like part of my job as a product owner. I do not write every line. I help developers
-            understand the goal, agree on the work, deal with dependencies, and keep the original problem in view while they build.
+            This model feels familiar because it looks like part of my job as a product owner. I do not write every line or define the
+            whole project before work begins. I make feature specifications ready, help developers understand the goal, and let them start
+            when the work is clear enough to build.
           </p>
           <p>
-            Much of this work happens between tasks. I check whether two implementations fit, notice when one team is waiting on another,
-            make tradeoffs clear, and ask whether the finished work solves the problem we started with. Those are judgment and follow-up
-            tasks, not just task assignment.
+            Much of my work happens when those specifications meet. I check whether two implementations fit, notice when one team is
+            waiting on another, make tradeoffs clear, and ask whether the finished work solves the problem we started with. Those are
+            judgment and follow-up tasks, not task delegation.
           </p>
           <p>
             A team leader for agents would do much the same. It would give each specialist enough context to work without making every
-            agent learn the whole project. It would also keep the larger goal in view when the answers do not fit together.
+            agent wait for a complete project plan. It would also keep the connected specifications in view when the results do not fit
+            together.
           </p>
 
-          <h2>The 3 task orchestrator as a first test</h2>
+          <h2>The pattern can scale with the work</h2>
           <p>
-            I am starting with three tasks because I do not need a large group to test the idea. Three focused tasks should be enough to
-            show where the leader helps and keep the system small enough to understand.
+            Feature specifications give the pattern a natural unit of growth. One specification can start with one agent. As more
+            specifications become ready, more agents can start without asking a parent model to redraw the whole plan. Add a leader when
+            those specifications share decisions, dependencies, or a final result.
           </p>
           <p>
-            I want to find out whether the leader can keep the work moving without slowing it down. Are the goals clear enough for agents
-            to work on their own? Do blocked states help? How much work does it take to combine the results into one answer?
-          </p>
-          <p>
-            The running system will answer questions that a diagram cannot. Does the leader know when a task is done? Can it spot a result
-            that meets the small goal but misses the larger one? Can it handle a dependency without rewriting every task? Those answers
-            will show whether this helps or only adds another layer of prompts.
+            The value comes from keeping the responsibilities distinct: workers own their goals, while the team leader owns coordination,
+            dependencies, and the final handoff. The leader does not require a perfect project plan; it gives separate pieces a way to stay
+            aligned as the product takes shape.
           </p>
 
           <h2 id="tradeoffs">The tradeoffs</h2>
@@ -261,8 +304,8 @@ Blocked handling:
             responsible for keeping the work moving and making the results fit.
           </p>
           <p>
-            The comparison below is a first guess, not a test result. The 3 task orchestrator should make some of these differences easier
-            to measure.
+            The comparison below describes the tradeoffs I see in the pattern. It is most useful when work can start with a clear goal but
+            later deliverables still need to fit together.
           </p>
 
           <div class="tech-table-wrap">
@@ -278,84 +321,84 @@ Blocked handling:
               <tbody>
                 <tr>
                   <td>Core responsibility</td>
-                  <td>Coordinate a fixed team, each with a designated goal.</td>
-                  <td>Choose sub-agents, assign work, and put the responses together.</td>
+                  <td>Use feature specifications as task boundaries and align them as they connect.</td>
+                  <td>Choose the task delegation, assign work, and put the responses together.</td>
                 </tr>
                 <tr>
                   <td>Agent handoff</td>
-                  <td>A goal assigned before the run; the agent does not create another agent.</td>
+                  <td>An agent starts when its specification is ready; the leader connects it when specifications overlap.</td>
                   <td>A smaller prompt created by the parent model during the run.</td>
                 </tr>
                 <tr>
                   <td>Main strength</td>
-                  <td>Clear roles, fixed handoffs, and a leader focused on the whole job.</td>
+                  <td>Work starts as specifications become ready, while shared decisions stay visible.</td>
                   <td>Flexibility when the work changes as the model explores it.</td>
                 </tr>
                 <tr>
                   <td>Main cost</td>
-                  <td>More setup before the run and less freedom to add new workers.</td>
+                  <td>Specifications need care, and the leader needs shared context.</td>
                   <td>The parent model can take on too much or hide weak handoffs behind a smooth answer.</td>
                 </tr>
                 <tr>
                   <td>Best fit</td>
-                  <td>Work with known pieces, clear goals, and a final step that joins them.</td>
-                  <td>Work where the plan must change as new tasks appear.</td>
+                  <td>Product work whose specifications become ready over time but must stay aligned.</td>
+                  <td>Work where one model can see and plan the full request.</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <h3>Where the fixed team can be better</h3>
+          <h3>Where coordination can be better</h3>
           <p>
-            The fixed team trades some flexibility for clarity. When the jobs are known before the run, people can inspect the goals,
-            change them, and understand who owns each part before any work begins.
+            Coordination does not have to mean designing the whole delegation plan before work starts. A ready feature specification lets
+            the first agent begin, while the leader gives later specifications a place to fit.
           </p>
           <ul>
-            <li><strong>Clearer roles:</strong> each agent has one job, and the team leader has a different one.</li>
-            <li><strong>Better handoffs:</strong> goals are written before the run, so agents know what to do and what to report.</li>
-            <li><strong>More independence:</strong> agents can work on their own goals without opening a new chain of agents.</li>
-            <li><strong>Clearer review:</strong> the leader can compare the work against the same larger result throughout the run.</li>
+            <li><strong>Less waiting:</strong> work can start without predicting every later deliverable.</li>
+            <li><strong>Clearer ownership:</strong> each agent has one specification, and the team leader has a different job.</li>
+            <li><strong>Fewer conflicts:</strong> related specifications pass through a shared view before separate implementations drift apart.</li>
+            <li><strong>Visible decisions:</strong> the leader can surface a missing product choice before it becomes rework.</li>
           </ul>
 
-          <h3>What the fixed team gives up</h3>
+          <h3>What coordination gives up</h3>
           <p>
-            The usual model can change its plan as it learns. The fixed team cannot do that as freely. If a new task appears, someone must
-            decide whether to stop, change an existing goal, or add a person to the team.
+            A team leader does not remove the need for good specifications or product judgment. If the shared outcome is unclear, it can
+            surface conflicts but cannot decide which product direction is right. It also adds another role that needs context and attention.
           </p>
           <ul>
-            <li><strong>More work up front:</strong> someone must choose the team and write good goals before the run.</li>
+            <li><strong>Specification work:</strong> someone must define each feature well enough for an agent to start.</li>
+            <li><strong>Incomplete context:</strong> the leader can expose a conflict without being able to resolve the underlying decision.</li>
             <li><strong>A new bottleneck:</strong> the team leader can slow everything down if every decision has to pass through it.</li>
             <li><strong>More ways to fail:</strong> stale status, poor handoffs, and mistakes when joining the results are harder to find.</li>
-            <li><strong>Less flexibility:</strong> a fixed team may not have the right worker when a new task appears.</li>
           </ul>
 
           <h2>Not every problem needs a team</h2>
           <p>
             Calling it a “team leader” can make the design sound grander than it is. More agents do not create better work by themselves.
-            If the tasks depend on one another, if their boundaries are unclear, or if the right tasks are not known at the start, a fixed
-            team may only add time and confusion.
+            If a task is self-contained, one agent with a clear goal may be enough. Add coordination when a second deliverable depends on
+            the first or when separate tasks could make conflicting assumptions.
           </p>
           <p>
-            The model is most useful when the work has separate pieces that can be named in advance: research that can happen at the same
-            time, code owned by different specialists, tests that can run on their own, or decisions that must be brought back to one
-            product goal. The leader should make those pieces easier to manage, not create new agents when the plan changes.
+            The model is most useful when the work grows in pieces: research that leads to implementation, code that needs review, tests
+            that need to reflect a changing decision, or several deliverables that must return to one product goal. The leader should make
+            those pieces easier to manage, not create new agents when the plan changes.
           </p>
 
-          <h2>What I am watching next</h2>
+          <h2>What makes the pattern work</h2>
           <p>
-            The next step is not to add more agents during the run. It is to watch the fixed team work. I want to see how the leader
-            reports progress, handles a partial result, asks for help, and decides when the result is ready for a person to review.
+            The pattern depends on more than assigning work. The leader needs a shared view of progress, a clear way to handle blocked
+            tasks, and enough context to judge whether separate results fit the original problem.
           </p>
           <p>
-            I also want to compare its cost with that of a simpler orchestrator doing the same work. This design must earn the extra work.
-            If choosing the team and goals up front does not make the result more correct, clear, or useful, I will drop it.
+            It also needs a sensible stopping point. A leader that keeps reopening finished tasks or routes every small decision through
+            itself becomes another bottleneck. The extra coordination should make the work clearer, not simply add another layer.
           </p>
 
           <div class="callout">
             <p>
               <strong>The short version:</strong> the usual model is one agent that plans the work and creates more agents. The team leader
-              approach starts with a set team, gives each agent one goal, and keeps one leader responsible for progress, handoffs, and the
-              final result.
+              pattern starts with a clear goal, adds coordination as related deliverables appear, and keeps one leader responsible for
+              progress, handoffs, and the final result.
             </p>
           </div>
 
@@ -365,13 +408,8 @@ Blocked handling:
             separate jobs, clear owners, dependencies, and one result.
           </p>
           <p>
-            A clear goal lets one agent work on its own. A good team leader keeps those jobs aimed at the same result. The 3 task
-            orchestrator is my first test of whether a fixed team works better than one model planning, creating workers, and joining every
-            answer on its own.
-          </p>
-          <p>
-            I am still testing the idea. The code will show where it works, where it fails, and whether the extra work is worth the cost.
-            That is what I want to find out.
+            A clear goal lets each agent make progress on its assigned work. A good team leader keeps those jobs aimed at the same result.
+            The pattern gives that coordination a clear owner without asking each worker to become a planner.
           </p>
         </div>
       </article>
