@@ -1,6 +1,6 @@
 # Michael W. Danko
 
-> I'm Mike, a product leader and builder in Charlotte, NC. I write about software I've built and what I've learned from trying AI on real tasks.
+> I'm Mike, a dad, product leader, and builder in Charlotte, NC. I write about software I've built and what I've learned from trying AI on real tasks.
 
 ## Design
 

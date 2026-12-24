@@ -1,6 +1,6 @@
 # Michael W. Danko
 
-Product leader and builder in Charlotte, NC. I go by Mike.
+Dad, product leader, and builder in Charlotte, NC. I go by Mike.
 
 I started with my initials and a blue period. Then I wondered what the rest of the alphabet would look like.
 

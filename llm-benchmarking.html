@@ -53,8 +53,9 @@
           <h1>Can local AI do real work?</h1>
         </div>
         <p class="lead">
-          The short answer is yes. Local language models are already viable for a meaningful range of practical tasks on a personal computer.
-          The harder question is whether they can operate as dependable agents inside multi-step, tool based workflows. 
+          The short answer is yes. Several of the models I tested on my MacBook Pro were more than capable of helping me
+          write, summarize information, and work through ideas. What I was more interested in was whether I could trust
+          those same models to complete a task on their own.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#technical-breakdown">Jump to technical breakdown</a>
@@ -63,144 +64,173 @@
 
       <article class="article-panel reveal delay-1">
         <div class="article-prose">
-          <h2>Abstract</h2>
+          <h2>What I wanted to find out</h2>
           <p>
-            This page compares a set of local language models in two modes. First, each model was hosted locally and evaluated by talking to it directly through its model server. Then the same model was kept local, but accessed through Hermes instead, which adds the surrounding agent setup needed for longer, more structured, tool-using work.
+            If I paste a product spec, my meeting notes, an incident log, and a pricing policy into a prompt and ask a model
+            whether we’re ready to launch, I’ve already done some of the work. I’ve found the information it needs and put it
+            right in front of it.
           </p>
           <p>
-            That lets the benchmark answer two related but different questions. One is whether a local model can give a good answer when used directly. The other is whether the same model still holds up once it has to operate inside a real local agent workflow.
+            I wanted to see how well the same model would handle that request if I gave it access to the files and expected
+            it to go through them on its own. I was also curious how much longer I’d have to wait for an answer.
           </p>
           <p>
-            The benchmark shows two things at once: local AI is already practical for a lot of everyday work, and reliable multi-step agent behavior is still much harder than a good single-prompt demo.
+            I chose my personal MacBook Pro for these tests. I’m interested in what people can do with dedicated AI
+            hardware, but I’m much more interested in what I can reasonably expect to run on the computer I already own.
           </p>
 
-          <h2>Summary</h2>
+          <h2>How I tested the models</h2>
+          <h3>Testing each model directly</h3>
           <p>
-            Local inference is no longer a fringe experiment. On modern personal hardware, several models are already fast enough to feel useful for summarization, drafting, note work, private assistance, and other tightly scoped tasks.
+            I ran each model locally and sent prompts directly to its model server. The model couldn’t open files or run
+            terminal commands on its own, so I included the information it would’ve gathered in the prompt.
+          </p>
+          <h3>Testing the same models through Hermes</h3>
+          <p>
+            I repeated the tests using Hermes, an AI agent that gives the model tools to read files and run commands.
+            The models still ran on my Mac, but now they had to decide which tools to use and what to do with the results.
           </p>
           <p>
-            The benchmark becomes more revealing when the model has to complete a job rather than answer a prompt. In real settings, that means retaining context, making decisions across multiple turns, using tools correctly, and returning something complete enough to trust.
+            I was asking each model to do the same job both times, but there was more to process in Hermes. Each profile
+            came with a longer set of instructions and descriptions of the available tools. The Hermes times include all of
+            that work, along with any steps the model took to get the information it needed.
+          </p>
+          <p>
+            I also checked whether each Hermes run read the right files, used the required tools, and included everything
+            I’d asked for in the answer. I left those scores out of the tables to keep them easier to read, but I factored
+            them into my recommendations.
+          </p>
+          <h3>How the models ran on my Mac</h3>
+          <p>
+            You’ll see a few versions of Gemma in the results. <strong>MLX</strong> is Apple’s machine learning framework
+            for Apple silicon. <strong>GGUF</strong> is a portable file format that tools like llama.cpp use to run models
+            on a variety of computers. It’s commonly used for quantized models, which store their weights at lower precision.
+          </p>
+          <p>
+            The software you use to run a model can affect how long it takes to start up, how much memory it uses, and
+            how responsive it feels as a conversation gets longer.
+          </p>
+
+          <h2>What I asked them to do</h2>
+          <p>
+            Two of the tests were conversations. For the rest, I gave the models the kinds of problems you might
+            run into while getting a software release out the door.
+          </p>
+          <ul class="note-list">
+            <li><strong>Long conversation.</strong> Over 22 turns, we discussed how to benchmark local models, how much time
+              prompts add, and how to measure what feels slow. Each model had to revisit earlier claims as the conversation
+              progressed and wrap up with a short handoff.</li>
+            <li><strong>Recall.</strong> Over 12 turns, the model had to remember exactly what to measure and which
+              constraints applied, use those details in later answers, and put together a checklist for the person running
+              the tests using the original terminology.</li>
+            <li><strong>Document review.</strong> For the launch decision I mentioned earlier, I asked for a summary of
+              the four documents, the risks, any open questions, and a recommendation on whether to launch.</li>
+            <li><strong>Debugging.</strong> A billing test was failing. I asked the model to review <code>pricing.py</code>,
+              <code>subscription.py</code>, the test and validation scripts, and the expected totals. It had to explain what
+              went wrong, suggest the smallest fix, and tell me how to test for the same bug in the future.</li>
+            <li><strong>Release triage.</strong> Given the failed tests, performance profiling results, product and policy
+              documents, and sample data, would the model recommend going ahead with the release? I asked it to keep the
+              recommendation brief.</li>
+            <li><strong>More tools.</strong> I repeated the document review and billing tests with a much longer list of
+              tools in Hermes to see how much time it added to process all those tool descriptions.</li>
+            <li><strong>Extra instructions.</strong> I repeated the release triage test with a skill I’d included in the
+              benchmark. A skill is a set of reusable instructions the agent reads before it gets started.</li>
+          </ul>
+
+          <h2>What I found</h2>
+          <h3>Some of the fastest models struggled with the actual work</h3>
+          <p>
+            A few of the smaller models were incredibly fast when I used them directly. Some of that advantage disappeared
+            once they had to read files, use tools, and keep track of what they were doing across several steps.
+          </p>
+          <p>
+            Even the conversation tests changed my impression of how fast these models were. Take the 22-turn conversation,
+            for example.
           </p>
           <div class="callout">
             <p>
-              <strong>Core conclusion:</strong> local models are ready for meaningful everyday use. Reliable local agents remain a much tougher engineering and model-selection problem.
+              <strong>Gemma 4 26B MLX</strong> took about 2 minutes and 42 seconds to get through the conversation directly
+              and just over 18 minutes through Hermes.
+            </p>
+            <p>
+              <strong>Qwen 3.6 35B A3B MLX</strong> went from just over 2 minutes to almost 43 minutes.
             </p>
           </div>
-
-          <h2>Why this matters</h2>
           <p>
-            A lot of public AI discussion still focuses on how quickly or fluently a model can answer a single prompt. That view is useful, but it is not the full story. Most real work is not one prompt and one answer. It is keeping the thread of the task, handling more context, using tools correctly, and staying coherent long enough to finish something useful.
-          </p>
-          <p>
-            This distinction matters especially for local AI. The point of using a personal MacBook Pro here was not just that it happened to be the machine available. The goal was to test whether local AI is becoming realistic for the kind of computer an individual professional or consumer might actually own, and to show how much performance can change once a model is placed inside an agent harness rather than used as a simple chatbot.
-          </p>
-          <p>
-            Framing the benchmark this way makes the results easier to relate to everyday use. A benchmark on specialized hardware can be interesting, but it does not answer the same question. This benchmark is really asking: how far can a normal personal machine go, and what do you give up when you ask that machine to run a more capable, more structured AI assistant locally?
+            If I’d only tested the two models directly, I’d have picked Qwen for speed. In Hermes, I could’ve had that
+            entire conversation with Gemma twice and still been waiting on Qwen.
           </p>
 
-          <h2>Methodology</h2>
+          <h3>I’m willing to wait a little longer for a complete answer</h3>
           <p>
-            <strong>The direct benchmark track</strong> measures raw model-server behavior on Hermes-mirrored cases. Each model is hosted locally and queried directly through its serving endpoint with no agent layer in between. For the tool-based jobs, the direct track embeds the same fixture evidence directly into the prompt because a raw endpoint cannot actually read files or execute terminal commands.
+            If I ask for a launch recommendation and the model skips the incident log, I’m going to have to go back and
+            read it myself to see if it changes the recommendation. At that point, I’m probably spending more time on the
+            task than I would’ve spent waiting for a slower model to finish it.
           </p>
           <p>
-            <strong>The Hermes benchmark track</strong> runs those same underlying jobs with the model still hosted locally, but accessed through Hermes instead of called directly. That adds the surrounding agent stack: real profiles, larger system prompts, tool schemas, file-reading tasks, terminal-enabled debugging tasks, and compliance checks that more closely resemble actual agent usage.
-          </p>
-          <p>
-            As a result, the comparison is now much closer to an apples-to-apples benchmark by job. It is still not execution-identical. The direct track turns the evidence into a raw prompt, while the Hermes track makes the agent read files, run commands, and work through a real tool-using workflow. That makes this a much cleaner view of the cost of turning a raw model into a real local agent.
-          </p>
-          <p>
-            In the full benchmark, I also tracked whether each Hermes run actually completed the required job steps, such as reading the right files, using the right tools, and returning the required sections. I left those scores out of the public tables here to keep the page easier to read, but they still informed the written analysis and model recommendations.
-          </p>
-          <p>
-            There is also an important runtime distinction in the model list. <strong>MLX</strong> refers to Apple’s machine learning framework and the surrounding tooling built to run models efficiently on Apple Silicon. In practice, it is the more Mac-native path in this benchmark. <strong>GGUF</strong> is a portable model file format used heavily with tools such as llama.cpp, especially for quantized local models that are meant to be easy to distribute and run across many setups.
-          </p>
-          <p>
-            Two models can behave differently because of their size or quality and the local runtime used to serve them. In practice, that can affect startup time, memory usage, and how responsive the model feels during longer tasks.
+            Some runs stalled or cut off partway through an answer. Others skipped a tool or left out part of what I’d
+            asked for. A short time in the table can look pretty good until you see how much work the model actually did.
           </p>
 
-          <h2>What the benchmark cases actually ask the model to do</h2>
+          <h3>The larger models generally handled more complicated tasks better</h3>
           <p>
-            One weakness of benchmark tables is that they often hide the job behind a short label. In this benchmark, each case is meant to resemble a recognizable kind of work rather than a vague prompt category.
-          </p>
-          <ul class="note-list">
-            <li><strong>Long conversation memory and context growth:</strong> a 22-turn discussion about local-model benchmarking, prompt overhead, user-perceived slowness, and measurement strategy. The model has to keep revising earlier claims, reuse prior context, and end with a concise handoff.</li>
-            <li><strong>Recall-heavy conversation:</strong> a 12-turn conversation where the model must remember exact benchmark dimensions and evaluation constraints, transform them across later turns, and finish with an operator checklist that uses the same terms correctly.</li>
-            <li><strong>File-only docs review:</strong> synthesize a product spec, meeting notes, incident log, and pricing policy into four sections: summary, risks, open questions, and launch recommendation.</li>
-            <li><strong>Bug debugging workflow:</strong> inspect a failing billing scenario, review `pricing.py`, `subscription.py`, test/check scripts, and expected totals, then explain the failure, root cause, minimum fix, and regression coverage.</li>
-            <li><strong>Triage report workflow:</strong> combine failing test output, profiling output, product/policy docs, and fixture evidence into a concise go/no-go release recommendation.</li>
-            <li><strong>Schema-heavy variants:</strong> run the same underlying docs-review or bug-debugging job, but inside a much wider Hermes tool menu so the benchmark captures the overhead of larger tool schemas.</li>
-            <li><strong>Skill-augmented triage:</strong> run the same triage job with additional benchmark-owned operating instructions loaded first, so the model has to work through extra reusable guidance before doing the task.</li>
-          </ul>
-          <p>
-            In the direct track, those jobs are represented by embedding the same fixture evidence directly into the prompt. In the Hermes track, the agent has to work through the live workflow instead. That difference is a big reason the workflow cases separate the models more clearly.
+            As the tasks got more involved, the larger models tended to do a better job of following through.
+            I only tested seven versions of Qwen and Gemma, so I wouldn’t assume a larger model is always going to be
+            the better choice.
           </p>
 
-          <h2>Primary findings</h2>
-          <h3>1. Direct speed and practical usefulness are not the same thing</h3>
+          <h2>How Qwen and Gemma compared</h2>
           <p>
-            Some of the strongest raw direct benchmark results came from smaller models. That speed advantage often weakened once those same models had to manage tools, longer context windows, and multi-step workflow requirements.
-            In other words, the fastest endpoint was not always the most useful system.
+            The smaller Qwen models did well with short, straightforward prompts. I had a harder time getting consistent
+            results out of them when they needed to use tools. Qwen 3.6 35B A3B MLX did a much better job of following
+            the conversations in Hermes, even with the long wait. It still failed some of the more demanding tasks.
+          </p>
+          <p>
+            Overall, I had better results with Gemma. Gemma 4 E4B MLX did reasonably well when I used it directly, but
+            struggled with some of the harder tasks in Hermes. Gemma 4 26B MLX struck the best balance for me. It was
+            reasonably fast on its own and handled the more involved tasks in Hermes well enough to be my first choice.
+          </p>
+          <p>
+            I was also surprised by how well the GGUF versions held up. They were slower in some of the direct tests,
+            but once I looked at how consistently they finished the work in Hermes, they were a lot more competitive
+            than I would’ve guessed from those times.
           </p>
 
-          <h3>2. Workflow reliability often mattered more than raw latency</h3>
+          <h2>What I’d actually use</h2>
           <p>
-            A model that is moderately slower but remains stable under workflow pressure is usually more valuable than a faster model that truncates, stalls, skips tools, or produces incomplete work.
-            The strongest Hermes candidates were not simply the fastest. They were the models that remained more dependable as the workflow became more demanding.
-          </p>
-
-          <h3>3. Larger models held up better once orchestration pressure increased</h3>
-          <p>
-            The better-performing Gemma variants, especially Gemma 4 26B MLX, offered the strongest balance between acceptable direct performance and credible Hermes behavior.
-            This does not mean that larger is always better, but it does suggest that once the workflow becomes more agentic, capability and stability begin to matter more than isolated speed wins.
-          </p>
-
-          <h2>Interpretation by model family</h2>
-          <p>
-            This is still a small set of models, so I do not want to overstate the conclusions. But even with a limited sample, a few patterns show up clearly enough to be useful. The most obvious one is the contrast between the Qwen runs and the Gemma runs once the benchmark moves beyond direct prompts and into longer, more structured workflows.
+            I came away from these tests pretty optimistic about running AI locally. If I wanted a private assistant to
+            help me write, summarize documents, or work through ideas, there are several models here I’d be comfortable using.
           </p>
           <p>
-            The smaller Qwen models demonstrate the central lesson of the benchmark. They can appear very strong when measured directly, particularly on short and simple cases. However, once moved into agent-style workflows, they become less compelling because workflow reliability declines and the performance gap grows sharply.
-          </p>
-          <p>
-            Qwen 3.6 35B A3B MLX shows a more capable profile than the earlier Qwen models and performs much better in Hermes on the conversation-oriented cases. Even so, the harder workflow cases still reveal meaningful operational risk, including failures on some of the most demanding tasks.
-          </p>
-          <p>
-            The Gemma family produced the most balanced story in this small sample. Gemma 4 E4B MLX was respectable directly, though less convincing on harder agent tasks. Gemma 4 26B MLX looked like the strongest overall balance point, combining solid direct usability with the most persuasive Hermes behavior in the set. The GGUF variants were slower in some direct measurements, but in several cases they remained surprisingly competitive once workflow reliability became the main criterion.
-          </p>
-
-          <h2>Practical implications</h2>
-          <p>
-            If the goal is a local chatbot, a personal drafting assistant, or a private summarization tool, local AI is already in a good place. Multiple models in this benchmark appear viable for those kinds of controlled tasks.
-          </p>
-          <p>
-            If the goal is a local AI worker that can reliably handle multi-step tasks, use tools, and stay coherent through longer workflows, the field narrows quickly. At that point, model selection becomes much more important, and the orchestration layer becomes part of the performance story, not just background plumbing. Put more simply, the direct benchmarks mostly answer whether a model is fast enough, while the Hermes benchmarks answer whether it stays trustworthy once real workflow pressure is introduced.
-          </p>
-
-          <h2>Conclusion</h2>
-          <p>
-            The practical takeaway is straightforward. Local AI is already useful on a personal machine, but usefulness is not the same thing as reliability in a local agent. As soon as context grows, tools enter the picture, and workflow correctness matters, the differences between models become much easier to see.
-          </p>
-          <p>
-            Even so, the overall result is encouraging. For simpler and more controlled use cases, the current generation already looks strong. For more autonomous, multi-step agentic work, local AI is promising, but you have to be much more selective about the model and runtime you choose.
+            I’m a little more cautious about how much responsibility I’d give a local agent. If I were setting one up
+            based on these results, I’d start with Gemma 4 26B MLX and try it out on a few tasks I do regularly.
+            For something like a launch review, I’d want to know I could count on it to read all four documents every
+            time I asked.
           </p>
 
           <h2 class="divider-heading" id="technical-breakdown">Technical findings</h2>
           <p>
-            The sections above provide the narrative interpretation. The tables below show all seven benchmark case families directly. Hover over the column labels for a quick explanation of what each metric represents.
+            The first table shows the total time for each conversation, 22 turns for the long conversation and 12 for
+            the recall test. In the next two tables, the direct times are averages and the Hermes times are for individual
+            runs. The times alone won’t tell you whether the model finished every step.
+          </p>
+          <p>
+            On a phone, swipe across each table to see all the columns. On a computer, hover over a column heading or
+            use the Tab key to see what it measures.
           </p>
         </div>
 
         <section class="tech-section">
-          <h3>Conversation cases</h3>
+          <h3>Conversations</h3>
           <div class="tech-table-wrap">
             <table class="tech-table">
               <thead>
                 <tr>
-                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The specific model and runtime variant used in the benchmark row.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct long conversation<span class="th-tooltip">Total elapsed time for the 22-turn direct benchmark conversation.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes long conversation<span class="th-tooltip">Total elapsed time for the same long conversation job when run through Hermes.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct recall conversation<span class="th-tooltip">Total elapsed time for the 12-turn direct recall-heavy conversation.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes recall conversation<span class="th-tooltip">Total elapsed time for the same recall-heavy conversation when run through Hermes.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The model and version I tested.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct long conversation<span class="th-tooltip">Time for all 22 turns when I used the model directly.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes long conversation<span class="th-tooltip">Time for all 22 turns through Hermes.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct recall conversation<span class="th-tooltip">Time for all 12 turns of the recall test when I used the model directly.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes recall conversation<span class="th-tooltip">Time for all 12 turns of the recall test through Hermes.</span></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -215,18 +245,18 @@
             </table>
           </div>
 
-          <h3>Core task cases</h3>
+          <h3>Document review, debugging, and release triage</h3>
           <div class="tech-table-wrap">
             <table class="tech-table">
               <thead>
                 <tr>
-                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The specific model and runtime variant used in the benchmark row.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct docs review<span class="th-tooltip">Average time for the direct docs-review task, where the fixture evidence is embedded directly in the prompt.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes docs review<span class="th-tooltip">Elapsed time for the same docs-review job through Hermes.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct bug debug<span class="th-tooltip">Average time for the direct bug-debug case, where failing evidence is embedded into the prompt instead of gathered with tools.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes bug debug<span class="th-tooltip">Elapsed time for the same debugging job through Hermes.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct triage<span class="th-tooltip">Average time for the direct triage-report case.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes triage<span class="th-tooltip">Elapsed time for the same triage-report job through Hermes.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The model and version I tested.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct docs review<span class="th-tooltip">Average time to review the four documents I included in the prompt.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes docs review<span class="th-tooltip">Time for the launch review with Hermes providing access to the files.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct debugging<span class="th-tooltip">Average time to diagnose the billing issue with the details in the prompt.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes debugging<span class="th-tooltip">Time to investigate the billing issue with access to files and terminal commands.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct triage<span class="th-tooltip">Average time to give a release recommendation using the information in the prompt.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes triage<span class="th-tooltip">Time for the release triage test through Hermes.</span></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -241,18 +271,18 @@
             </table>
           </div>
 
-          <h3>Schema-heavy and skill-augmented cases</h3>
+          <h3>Tests with more tools or extra instructions</h3>
           <div class="tech-table-wrap">
             <table class="tech-table">
               <thead>
                 <tr>
-                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The specific model and runtime variant used in the benchmark row.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct schema-heavy docs<span class="th-tooltip">Average time for the direct schema-heavy docs-review variant.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes schema-heavy docs<span class="th-tooltip">Elapsed time for the schema-heavy docs-review case in Hermes.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct schema-heavy bug<span class="th-tooltip">Average time for the direct schema-heavy bug-debug variant.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes schema-heavy bug<span class="th-tooltip">Elapsed time for the schema-heavy bug-debug case in Hermes.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct skill-augmented triage<span class="th-tooltip">Average time for the direct skill-augmented triage variant.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Hermes skill-augmented triage<span class="th-tooltip">Elapsed time for the skill-augmented triage case in Hermes.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The model and version I tested.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct docs review<span class="th-tooltip">Average time for the matching document review with the information in the prompt.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes review, more tools<span class="th-tooltip">Time for the document review with more tools to choose from in Hermes.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct debugging<span class="th-tooltip">Average time for the matching billing test with the information in the prompt.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes debugging, more tools<span class="th-tooltip">Time for the billing test with more tools to choose from in Hermes.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct triage<span class="th-tooltip">Average time for the matching release triage test with the information in the prompt.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Hermes triage, extra instructions<span class="th-tooltip">Time for release triage with Hermes loading extra instructions first.</span></span></th>
                 </tr>
               </thead>
               <tbody>
@@ -267,25 +297,25 @@
             </table>
           </div>
 
-          <h3>Runtime cost and practical read</h3>
+          <h3>Memory usage, startup time, and my recommendations</h3>
           <div class="tech-table-wrap">
             <table class="tech-table">
               <thead>
                 <tr>
-                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The specific model and runtime variant used in the benchmark row.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct peak memory<span class="th-tooltip">Peak memory observed during the direct benchmark run for that model. This gives a rough sense of local runtime cost.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Direct startup time<span class="th-tooltip">How long the raw model server took to become ready before benchmarking began.</span></span></th>
-                  <th><span class="th-help" tabindex="0">Practical read<span class="th-tooltip">A short recommendation-style takeaway based on the direct and Hermes results together.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Model<span class="th-tooltip">The model and version I tested.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct peak memory<span class="th-tooltip">The most memory I saw the model use during the direct tests.</span></span></th>
+                  <th><span class="th-help" tabindex="0">Direct startup time<span class="th-tooltip">How long it took the model server to get ready for the direct tests.</span></span></th>
+                  <th><span class="th-help" tabindex="0">My recommendation<span class="th-tooltip">How I’d use each model based on both sets of tests.</span></span></th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Qwen 3.5 0.8B</td><td>1.9 GB</td><td>0m 3.6s</td><td>Excellent for lightweight local experimentation, but not the best choice for dependable multi-step agent work.</td></tr>
-                <tr><td>Qwen 3.5 9B</td><td>5.3 GB</td><td>0m 4.0s</td><td>Respectable as a raw model, but still a weak fit for serious local orchestration.</td></tr>
-                <tr><td>Qwen 3.6 35B A3B MLX</td><td>2.6 GB</td><td>0m 10.4s</td><td>Promising high-end option, but not yet the cleanest all-around Hermes recommendation.</td></tr>
-                <tr><td>Gemma 4 E4B MLX</td><td>4.6 GB</td><td>0m 4.5s</td><td>Usable for simpler local workflows, but less convincing for robust agentic execution.</td></tr>
-                <tr><td>Gemma 4 26B MLX</td><td>13.3 GB</td><td>0m 6.4s</td><td>The strongest all-around local Hermes candidate in this benchmark.</td></tr>
-                <tr><td>Gemma 4 E4B GGUF</td><td>9.0 GB</td><td>0m 5.8s</td><td>A strong value option if workflow reliability matters more than raw speed.</td></tr>
-                <tr><td>Gemma 4 26B A4B GGUF</td><td>20.8 GB</td><td>0m 18.2s</td><td>Powerful, but it carries a meaningful cost in memory, startup time, and operational weight.</td></tr>
+                <tr><td>Qwen 3.5 0.8B</td><td>1.9 GB</td><td>0m 3.6s</td><td>Great for experimenting locally. I wouldn’t count on it to follow through on a multi-step task.</td></tr>
+                <tr><td>Qwen 3.5 9B</td><td>5.3 GB</td><td>0m 4.0s</td><td>It did reasonably well on its own. I’d look elsewhere for an agent that needs to use several tools.</td></tr>
+                <tr><td>Qwen 3.6 35B A3B MLX</td><td>2.6 GB</td><td>0m 10.4s</td><td>Promising for conversations in Hermes, though it still failed some of the harder tasks.</td></tr>
+                <tr><td>Gemma 4 E4B MLX</td><td>4.6 GB</td><td>0m 4.5s</td><td>I’d stick to simpler tasks with this one. It struggled with the more involved jobs in Hermes.</td></tr>
+                <tr><td>Gemma 4 26B MLX</td><td>13.3 GB</td><td>0m 6.4s</td><td>My first choice for running Hermes locally out of the models I tested.</td></tr>
+                <tr><td>Gemma 4 E4B GGUF</td><td>9.0 GB</td><td>0m 5.8s</td><td>A good value if you’re willing to wait a little longer for more consistent results.</td></tr>
+                <tr><td>Gemma 4 26B A4B GGUF</td><td>20.8 GB</td><td>0m 18.2s</td><td>A capable model, though it used the most memory and took the longest to start in my direct tests.</td></tr>
               </tbody>
             </table>
           </div>
