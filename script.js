@@ -38,8 +38,21 @@ if (reducedMotion || !("IntersectionObserver" in window)) {
   );
   reveals.forEach((item) => observer.observe(item));
 
+  const line = document.querySelector(".thinking-line");
+  if (line) {
+    // The statement can enter the viewport well before the drawing below it.
+    const threshold = 0.65;
+    const lineObserver = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < threshold) return;
+      line.classList.replace("is-waiting", "is-drawing");
+      lineObserver.disconnect();
+    }, { threshold });
+    line.classList.add("is-waiting");
+    lineObserver.observe(line);
+  }
+
   const portrait = document.querySelector(".portrait-frame");
-  const depthSections = document.querySelectorAll(".section-heading, .manifesto blockquote, .about-grid");
+  const depthSections = document.querySelectorAll(".section-heading, .about-grid");
   let framePending = false;
 
   const updateDepth = () => {
