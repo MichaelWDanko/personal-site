@@ -9,6 +9,7 @@
       content="A practical account of an alternative to writing one large orchestration prompt: let feature specifications define the work, start agents as those specifications become ready, and add coordination when they connect."
     />
     <link rel="canonical" href="https://michaelwdanko.com/team-leader-approach.html" />
+    <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
 
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://michaelwdanko.com/team-leader-approach.html" />
@@ -17,8 +18,9 @@
       property="og:description"
       content="A practical account of an alternative to large parent prompts: feature specifications define the work, while coordination grows as those specifications connect."
     />
-    <meta property="og:image" content="https://michaelwdanko.com/images/site-social-card.png" />
-    <meta property="og:image:alt" content="Michael W. Danko: Complex problems. Simple solutions." />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -29,16 +31,12 @@
       name="twitter:description"
       content="A practical account of an alternative to large parent prompts: feature specifications define the work, while coordination grows as those specifications connect."
     />
-    <meta name="twitter:image" content="https://michaelwdanko.com/images/site-social-card.png" />
-    <meta name="twitter:image:alt" content="Michael W. Danko: Complex problems. Simple solutions." />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="brand/identity.css" />
+    <link rel="stylesheet" href="styles.css?v=20261224-8" />
   </head>
   <body class="article-page">
     <div class="texture" aria-hidden="true"></div>
@@ -46,6 +44,9 @@
     <div class="orb orb-b" aria-hidden="true"></div>
 
     <main class="container whitepaper-main">
+      <nav class="article-nav" aria-label="Site navigation">
+        <a class="article-return" href="./"><span aria-hidden="true">←</span> Home</a>
+      </nav>
       <section class="hero whitepaper-hero reveal">
         <div>
           <p class="kicker">AI Workflow Pattern</p>
@@ -416,6 +417,7 @@ Blocked handling:
     </main>
 
     <footer>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
       <p>© <span id="year"></span> Michael W. Danko</p>
     </footer>
 

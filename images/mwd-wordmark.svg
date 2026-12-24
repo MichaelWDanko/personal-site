@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="100" viewBox="0 0 375 100" role="img" aria-labelledby="mwd-title">
+  <title id="mwd-title">MWD | Michael Warren Danko</title>
+  <path id="M" fill="#142033" d="M0 100V0C13 0 20 4 26 14L53 62L80 14C86 4 93 0 106 0V100H88.5V34L58.5 87H47.5L17.5 34V100Z"/>
+  <path id="W" fill="#142033" d="M119 0H137L157 74L178 7H194L215 74L235 0H253L230 81C226 95 221 100 206 100L186 37L166 100C151 100 146 95 142 81Z"/>
+  <path id="D" fill="#142033" fill-rule="evenodd" d="M266 0H303C335 0 357 19 357 50S335 100 303 100H266ZM283.5 16V84H303C325 84 339 71.5 339 50S325 16 303 16Z"/>
+  <path id="corner" fill="#286DB4" d="M341 100C352 93 359.5 84 363.3 72H375V100Z"/>
+</svg>

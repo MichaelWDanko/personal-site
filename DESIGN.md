@@ -3,68 +3,68 @@ version: alpha
 name: Michael W. Danko Personal Site
 description: Soft blue, approachable product-site design for clear thinking, practical building, and calm technical storytelling.
 colors:
-  primary: "#152843"
-  background: "#EEF4FF"
+  primary: "#142033"
+  background: "#F5F5F6"
   background-deep: "#E3EDFF"
   paper: "#F8FBFF"
   surface: "#FFFFFF"
   surface-alpha: "#FFFFFF"
   surface-soft: "#E2EDFF"
   surface-card: "#F6FBFF"
-  text: "#152843"
-  text-strong: "#16335D"
-  text-muted: "#4F6586"
-  text-body: "#28476F"
+  text: "#142033"
+  text-strong: "#091B34"
+  text-muted: "#4C6077"
+  text-body: "#33445A"
   border: "#C9D8EF"
   border-card: "#B8CDF4"
-  brand: "#2D6FDA"
-  brand-dark: "#1E4E9F"
-  brand-hover: "#17458F"
-  accent: "#5EA9FF"
-  pop: "#0F7ABD"
-  inverse: "#F7FBFF"
-  code-background: "#16335D"
+  brand: "#286DB4"
+  brand-dark: "#1F5C99"
+  brand-hover: "#1F5C99"
+  accent: "#55C4FA"
+  pop: "#214EDA"
+  inverse: "#F5F5F6"
+  code-background: "#091B34"
 typography:
   display-xl:
-    fontFamily: Sora
+    fontFamily: Danko Digital
     fontSize: 4.25rem
-    fontWeight: 700
-    lineHeight: 1.15
+    fontWeight: 400
+    lineHeight: 1.08
     letterSpacing: "-0.02em"
   display-lg:
-    fontFamily: Sora
+    fontFamily: Danko Digital
     fontSize: 2.4rem
-    fontWeight: 700
-    lineHeight: 1.15
+    fontWeight: 400
+    lineHeight: 1.08
     letterSpacing: "-0.01em"
   heading-md:
-    fontFamily: Sora
+    fontFamily: Arial
     fontSize: 1.02rem
     fontWeight: 700
     lineHeight: 1.3
   body-lg:
-    fontFamily: Manrope
+    fontFamily: Arial
     fontSize: 1.24rem
     fontWeight: 400
     lineHeight: 1.6
   body-md:
-    fontFamily: Manrope
+    fontFamily: Arial
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.6
   body-sm:
-    fontFamily: Manrope
+    fontFamily: Arial
     fontSize: 0.92rem
     fontWeight: 400
     lineHeight: 1.55
   label:
-    fontFamily: Manrope
+    fontFamily: Arial
     fontSize: 0.76rem
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.14em"
   button:
-    fontFamily: Manrope
+    fontFamily: Arial
     fontSize: 0.94rem
     fontWeight: 700
     lineHeight: 1.2
@@ -116,7 +116,7 @@ components:
     rounded: "{rounded.lg}"
     padding: 1rem
   button-primary:
-    backgroundColor: "{colors.brand-dark}"
+    backgroundColor: "{colors.brand}"
     textColor: "{colors.surface}"
     typography: "{typography.button}"
     rounded: "{rounded.pill}"
@@ -143,46 +143,39 @@ components:
 
 ## Overview
 
-This design system describes Michael W. Danko's personal site and should be used when extending the site or adapting the same visual identity to related products such as the Hermes dashboard.
+The [Danko Digital project](brand/index.html) brings the colors, lettering and artwork together. Its card is the only homepage link to the project. The [print version](output/pdf/mwd.pdf) fits on one sheet. Use [identity.css](brand/identity.css) for the shared fonts and six core colors. The additional surface and component tokens above are for layouts and related products such as the Hermes dashboard.
 
-The style is a soft blue product-site aesthetic: clear, warm, practical, and technically credible without feeling cold or enterprise-heavy. It should feel like a calm workspace for complex thinking, not a flashy SaaS landing page or a dense admin console.
+Agents can find the [plain Markdown version](brand/index.html.md) through [llms.txt](llms.txt) or the page’s alternate link. Keep the Markdown in sync with the page when colors, fonts or artwork change. Include both text files in [the ZIP](output/MWD.zip).
 
-The strongest traits are pale blue ambient backgrounds, white rounded panels, blue-gray borders, bold navy headings, cobalt action buttons, and concise conversational copy. The visual identity supports the tagline: Complex problems. Simple solutions.
+## Wordmark and artwork
 
-For a Hermes dashboard, preserve the personal site's calm and approachable tone while adding more operational structure. Think light command center, not dark terminal cockpit.
+Use the [MWD. SVG](images/mwd-wordmark.svg) at its original proportions. Keep the curved period next to the D.
+
+- The [profile banner](images/mwd-profile-banner.png) leaves the lower left clear of lettering for a profile photo.
+- The [link preview](images/mwd-link-preview.png) centers the reversed mark and name so they stay visible in a square crop. Use its absolute URL for Open Graph and Twitter cards.
+
+The mesh comes from Local Models. The peaks are decorative and don’t represent research results. [The renderer](brand/source/artwork.cjs) draws both PNGs from the SVG, display font and landscape coordinates using Node and Playwright’s Chromium.
 
 ## Colors
 
-The palette is cool, airy, and blue-led.
+Use Ink and Period Blue from the original wordmark on light backgrounds. Cobalt comes from the Local Models mesh. Pearl, Navy and Sky come from Cove Mail.
 
-- **Background (#EEF4FF):** the main blue-tinted canvas. Use it instead of pure white so pages feel calm and cohesive.
-- **Background Deep (#E3EDFF):** the deeper edge of the ambient page gradient.
-- **Paper (#F8FBFF):** the hero and highlighted surface color. It is nearly white, but still cooler than a plain white card.
-- **Surface (#FFFFFF):** primary content cards, dashboard widgets, forms, and modal bodies.
-- **Surface Soft (#E2EDFF):** soft secondary fills for ghost buttons, selected states, and low-emphasis cards.
-- **Text (#152843):** deep navy for major headings and high-emphasis text. Avoid pure black.
-- **Text Body (#28476F):** readable navy-blue body text for long-form content.
-- **Text Muted (#4F6586):** supporting copy, metadata, helper text, and secondary labels.
-- **Border (#C9D8EF):** default panel border. Borders should be visible but gentle.
-- **Brand (#2D6FDA):** primary blue for labels, links, and gradients.
-- **Brand Dark (#1E4E9F):** primary button color and stronger interactive emphasis.
-- **Accent (#5EA9FF):** light blue accent for ambient glow, focus details, and subtle highlights.
-- **Pop (#0F7ABD):** stronger blue for small dynamic details like the homepage rotator.
-- **Code Background (#16335D):** dark navy block for code, prompts, logs, or command snippets.
-
-Use gradients sparingly. The site uses gentle blue gradients to create depth, not decorative spectacle. Good gradients move between paper, white, and pale blue. Avoid rainbow accents, heavy glassmorphism, neon effects, and stark black-white contrast.
+| Color | Hex | Use |
+| --- | --- | --- |
+| Ink | `#142033` | Text and initials |
+| Period Blue | `#286DB4` | Period, links and primary actions |
+| Cobalt | `#214EDA` | Mesh lines and points |
+| Sky | `#55C4FA` | Period and other highlights on Navy |
+| Pearl | `#F5F5F6` | Page background and reversed lettering |
+| Navy | `#091B34` | Dark artwork and code panels |
 
 ## Typography
 
-Use a modern rounded sans-serif pairing:
+Use Arial for paragraphs, smaller headings, navigation and buttons. Fall back to Helvetica and the system sans serif. Keep a system monospace face for code, technical labels and metadata.
 
-- **Sora** for headings and display text.
-- **Manrope** for body copy, labels, buttons, and UI text.
-- **SFMono-Regular / SF Mono / Consolas / Menlo** for code, logs, IDs, timestamps, and prompt blocks.
+Use Danko Digital Normal (400) for page titles, the homepage work heading and the Danko Digital card. The font samples show only Light (300), Normal (400) and Heavy (800).
 
-Headings should be confident and direct. Use bold Sora with tight negative tracking for large display headings. Body text should remain conversational, readable, and moderately spacious.
-
-Use uppercase tracked labels for metadata, section kickers, project labels, status group names, and dashboard grouping labels. These labels should be small, blue, and high-weight. They should clarify structure, not decorate every line.
+[The font download](fonts/danko-digital.zip) includes seven weights and a variable version covering 200–800. It includes desktop TTFs, web WOFF2s, standalone CSS, [setup instructions](fonts/README.txt) and the [SIL Open Font License](fonts/OFL.txt). The [build script](brand/source/build_type.py) adapts Manrope with custom lettering drawn from the wordmark. Only the three site weights are saved outside the ZIP.
 
 For long-form pages, keep body copy around 860px maximum width. For dashboards, use the same type language but allow denser secondary text in cards, tables, and logs.
 
@@ -265,9 +258,9 @@ Dashboard-specific components should inherit this language:
 
 Do:
 
-- Use pale blue ambience instead of a plain white page.
+- Use Pearl with a gentle blue tint around the edges.
 - Use navy text instead of black.
-- Use Sora for confident headings and Manrope for readable UI/body copy.
+- Use Danko Digital sparingly. Keep everyday text in Arial.
 - Keep copy short, direct, and human.
 - Use uppercase tracked labels for structure and metadata.
 - Use rounded white panels with blue-gray borders.

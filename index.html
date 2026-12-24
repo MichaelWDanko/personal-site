@@ -6,24 +6,38 @@
     <title>Michael W. Danko | Product leader and builder</title>
     <meta name="description" content="Michael W. Danko is a product leader and builder working across software, systems, and practical AI." />
     <link rel="canonical" href="https://michaelwdanko.com/" />
+    <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://michaelwdanko.com/" />
     <meta property="og:title" content="Michael W. Danko | Product leader and builder" />
     <meta property="og:description" content="Product leadership, practical systems, and software built to solve real problems." />
-    <meta property="og:image" content="https://michaelwdanko.com/images/site-social-card.png" />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://michaelwdanko.com/images/site-social-card.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261224-3" />
+    <meta name="twitter:url" content="https://michaelwdanko.com/" />
+    <meta name="twitter:title" content="Michael W. Danko | Product leader and builder" />
+    <meta name="twitter:description" content="Product leadership, practical systems, and software built to solve real problems." />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+
+    <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="brand/identity.css" />
+    <link rel="stylesheet" href="styles.css?v=20261224-8" />
   </head>
   <body>
     <div class="ambient" aria-hidden="true"></div>
     <header class="site-header">
-      <a class="wordmark" href="#top">MWD<span>.</span></a>
+      <a class="wordmark" href="#top">
+        <img src="images/mwd-wordmark.svg" width="90" height="24" alt="MWD, back to top" />
+      </a>
       <nav aria-label="Primary navigation">
-        <a href="#about">About</a><a href="#thinking">Thinking</a><a href="#building">Building</a>
+        <a href="#about">About</a>
+        <a href="#thinking">Thinking</a>
+        <a href="#building">Building</a>
       </nav>
       <a class="header-contact" href="mailto:michaeldanko@icloud.com">Let’s talk <span>↗</span></a>
     </header>
@@ -31,8 +45,8 @@
     <main id="top">
       <section id="about" class="hero">
         <div class="hero-copy reveal">
-          <p class="eyebrow"><span></span> Product leader · Builder · Charlotte, NC</p>
-          <h1>I work on hard problems<br />and build things<br /><em>I believe in.</em></h1>
+          <p class="eyebrow">Product leader · Builder · Charlotte, NC</p>
+          <h1>I work on hard&nbsp;problems<br />and build things<br /><em>I believe in.</em></h1>
           <p class="mode-line">Currently in <span id="mode-rotator" aria-live="polite">figuring things out</span> mode.</p>
           <div class="hero-bottom">
             <div class="hero-intro">
@@ -45,7 +59,7 @@
         </div>
         <div class="hero-portrait reveal" aria-label="Portrait of Michael Danko with Jax">
           <div class="portrait-frame"><img src="images/profile-photo2.jpeg" alt="Michael Danko with Jax" /></div>
-          <div class="portrait-note note-two"><span>01</span> Product<br /><span>02</span> Systems<br /><span>03</span> AI</div>
+          <div class="portrait-note note-two">Product<br />Systems<br />AI</div>
         </div>
       </section>
 
@@ -92,9 +106,36 @@
               <span class="card-link">Explore the results ↗</span>
             </div>
           </a>
-          <a class="work-card work-featured reveal" href="llm-benchmarking.html">
-            <div class="work-art research-art" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><strong>7B</strong><small>LOCAL / TESTED</small></div>
-            <div class="work-copy"><p>Research · <time datetime="2026-04">Apr 2026</time></p><h3>Local AI,<br />Real Work</h3><p>A plain English benchmark of local models, their strengths, and why agentic work raises the bar.</p><span class="card-link">Read the paper ↗</span></div>
+          <a class="work-card reveal" href="brand/">
+            <img class="work-art brand-art" src="images/mwd-link-preview.png" alt="" loading="lazy" />
+            <div class="work-copy">
+              <p>Side project · <time datetime="2026-12">Dec 2026</time></p>
+              <h3>Danko Digital</h3>
+              <p>I started with my initials and a blue period. Then I wondered what the rest of the alphabet would look like.</p>
+              <span class="card-link">Try the font ↗</span>
+            </div>
+          </a>
+          <a class="work-card reveal" href="https://covemail.ai/" target="_blank" rel="noreferrer">
+            <div class="work-art cove-art" aria-hidden="true">
+              <div class="product-brand cove-brand">
+                <img src="images/cove-mail-app-icon.svg" alt="" />
+                <div><strong>Cove Mail</strong><span>Bring your own AI to email</span></div>
+              </div>
+              <div class="cove-window">
+                <div class="cove-toolbar">All Inboxes</div>
+                <div class="cove-sidebar"><span>Inbox</span><span>Flagged</span><span>Sent</span></div>
+                <div class="cove-messages">
+                  <div><span>ML</span><div>Maya Lin<strong>Launch notes</strong></div><small>9:42</small></div>
+                  <div><span>RB</span><div>Rowan Books<strong>July reading list</strong></div><small>8:16</small></div>
+                </div>
+              </div>
+            </div>
+            <div class="work-copy">
+              <p>macOS app · Available now · <time datetime="2026-12">Dec 2026</time></p>
+              <h3>Cove Mail</h3>
+              <p>Let your AI agent find receipts and draft replies without giving it permission to send or delete mail.</p>
+              <span class="card-link">Get Cove Mail ↗</span>
+            </div>
           </a>
           <a class="work-card reveal" href="team-leader-approach.html" hidden>
             <div class="work-art research-art" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><strong>3</strong><small>TEAM / LEAD</small></div>
@@ -113,6 +154,23 @@
             </a>
             <div class="work-copy"><p>Open source · v0.1.0 draft · <time datetime="2026-07">Jul 2026</time></p><h3>Keystone</h3><p>A plain Markdown feature contract that helps people and coding agents keep essential requirements intact as code changes.</p><div class="work-actions"><a class="card-link card-link-primary" href="https://github.com/MichaelWDanko/keystone-feature-spec" target="_blank" rel="noreferrer">View on GitHub ↗</a><a class="card-link" href="https://keystone.michaelwdanko.com" target="_blank" rel="noreferrer">Visit website ↗</a></div></div>
           </article>
+          <a class="work-card reveal" href="https://turfnote.michaelwdanko.com" target="_blank" rel="noreferrer">
+            <div class="work-art turf-art" aria-hidden="true">
+              <div class="product-brand turf-brand">
+                <img src="images/turfnote-brand-mark.svg" alt="" />
+                <div><strong>TurfNote</strong><span>Your lawn’s memory</span></div>
+              </div>
+              <div class="turf-timeline">
+                <div><i></i><span><strong>Mowed front yard</strong><small>Completed today · 2 zones</small></span></div>
+                <div><i></i><span><strong>Fertilizer</strong><small>Last applied 7 days ago</small></span></div>
+              </div>
+            </div>
+            <div class="work-copy"><p>iOS app · Shipped · <time datetime="2026-09">Sep 2026</time></p><h3>TurfNote</h3><p>A lawn logbook that keeps the history and context behind the next yard decision.</p><span class="card-link">Visit TurfNote ↗</span></div>
+          </a>
+          <a class="work-card work-featured reveal" href="llm-benchmarking.html">
+            <div class="work-art research-art" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><strong>7B</strong><small>LOCAL / TESTED</small></div>
+            <div class="work-copy"><p>Research · <time datetime="2026-04">Apr 2026</time></p><h3>Local AI,<br />Real Work</h3><p>A plain English benchmark of local models, their strengths, and why agentic work raises the bar.</p><span class="card-link">Read the paper ↗</span></div>
+          </a>
           <a class="work-card reveal" href="https://tether.michaelwdanko.com" target="_blank" rel="noreferrer">
             <div class="work-art tether-art" aria-hidden="true">
               <div class="product-brand tether-brand">
@@ -127,32 +185,6 @@
             </div>
             <div class="work-copy"><p>iOS app · Shipped · <time datetime="2026-04">Apr 2026</time></p><h3>Tether</h3><p>A thoughtful way to understand your network and stay connected to the people who matter.</p><span class="card-link">Visit Tether ↗</span></div>
           </a>
-          <a class="work-card reveal" href="https://turfnote.michaelwdanko.com" target="_blank" rel="noreferrer">
-            <div class="work-art turf-art" aria-hidden="true">
-              <div class="product-brand turf-brand">
-                <img src="images/turfnote-brand-mark.svg" alt="" />
-                <div><strong>TurfNote</strong><span>Your lawn’s memory</span></div>
-              </div>
-              <div class="turf-timeline">
-                <div><i></i><span><strong>Mowed front yard</strong><small>Completed today · 2 zones</small></span></div>
-                <div><i></i><span><strong>Fertilizer</strong><small>Last applied 7 days ago</small></span></div>
-              </div>
-            </div>
-            <div class="work-copy"><p>iOS app · Shipped · <time datetime="2026-09">Sep 2026</time></p><h3>TurfNote</h3><p>A lawn logbook that keeps the history and context behind the next yard decision.</p><span class="card-link">Visit TurfNote ↗</span></div>
-          </a>
-          <article class="work-card reveal" hidden>
-            <div class="work-art cove-art" aria-hidden="true">
-              <div class="product-brand cove-brand">
-                <img src="images/cove-mail-app-icon.svg" alt="" />
-                <div><strong>Cove Mail</strong><span>Quiet email for Mac</span></div>
-              </div>
-              <div class="cove-window">
-                <div class="cove-sidebar"><span></span><span></span><span></span></div>
-                <div class="cove-messages"><strong>Project notes for review</strong><span></span><span></span></div>
-              </div>
-            </div>
-            <div class="work-copy"><p>macOS app · In development · <time datetime="2026-12">Dec 2026</time></p><h3>Cove Mail</h3><p>A calm email client that keeps your mail local, supports focused review, and gives AI careful permissions.</p></div>
-          </article>
         </div>
       </section>
 

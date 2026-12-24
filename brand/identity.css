@@ -1,0 +1,31 @@
+@font-face {
+  font-family: "Danko Digital";
+  src: url("../fonts/danko-digital-light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Danko Digital";
+  src: url("../fonts/danko-digital-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Danko Digital";
+  src: url("../fonts/danko-digital-heavy.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --mwd-ink: #142033;
+  --mwd-blue: #286db4;
+  --mwd-mesh: #214eda;
+  --mwd-sky: #55c4fa;
+  --mwd-pearl: #f5f5f6;
+  --mwd-navy: #091b34;
+  --mwd-text: Arial, Helvetica, system-ui, sans-serif;
+  --mwd-display: "Danko Digital", var(--mwd-text);
+}

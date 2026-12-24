@@ -1,0 +1,18 @@
+# Michael W. Danko
+
+> I'm Mike, a product leader and builder in Charlotte, NC. I write about software I've built and what I've learned from trying AI on real tasks.
+
+## Design
+
+For a project that should look like my site, start with the Markdown file. It includes the exact colors, font weights and artwork links.
+
+- [Danko Digital, colors and artwork in Markdown](brand/index.html.md)
+
+## Projects
+
+- [What I'm building and exploring](https://michaelwdanko.com/#building)
+- [Local AI agents on Apple silicon](https://models.michaelwdanko.com/)
+- [Cove Mail](https://covemail.ai/)
+- [Keystone](https://keystone.michaelwdanko.com/)
+- [TurfNote](https://turfnote.michaelwdanko.com/)
+- [Tether](https://tether.michaelwdanko.com/)

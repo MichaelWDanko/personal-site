@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Michael W. Danko</title>
+    <meta name="description" content="The colors I keep coming back to and the font that started with my initials and a blue period." />
+    <link rel="alternate" type="text/markdown" href="index.html.md" title="Danko Digital, colors and artwork in Markdown" />
+    <link rel="describedby" type="text/plain" href="../llms.txt" title="Site context for agents" />
+    <meta property="og:title" content="Michael W. Danko" />
+    <meta property="og:description" content="The colors I keep coming back to and the font that started with my initials and a blue period." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://michaelwdanko.com/brand/" />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <link rel="stylesheet" href="identity.css" />
+    <link rel="stylesheet" href="guide.css?v=5" />
+  </head>
+  <body>
+    <main>
+      <nav class="guide-nav" aria-label="Site navigation">
+        <a href="../">← Home</a>
+        <a href="../output/MWD.zip" download>Download all ↓</a>
+      </nav>
+      <img class="banner" src="../images/mwd-profile-banner.png" width="1584" height="396"
+        alt="The MWD wordmark with its blue period over a wireframe landscape." />
+      <header>
+        <h1>Michael W. Danko</h1>
+        <p class="byline">Product leader &amp; builder · Charlotte, NC</p>
+      </header>
+      <section class="palette" aria-labelledby="colors">
+        <h2 id="colors">My colors</h2>
+        <dl>
+          <div style="--color: var(--mwd-ink)"><dt>Ink</dt><dd>#142033</dd><dd>Text &amp; initials</dd></div>
+          <div style="--color: var(--mwd-blue)"><dt>Period Blue</dt><dd>#286DB4</dd><dd>Period &amp; links</dd></div>
+          <div style="--color: var(--mwd-mesh)"><dt>Cobalt</dt><dd>#214EDA</dd><dd>Mesh lines</dd></div>
+          <div style="--color: var(--mwd-sky)"><dt>Sky</dt><dd>#55C4FA</dd><dd>Details on navy</dd></div>
+          <div style="--color: var(--mwd-pearl)"><dt>Pearl</dt><dd>#F5F5F6</dd><dd>Page background</dd></div>
+          <div style="--color: var(--mwd-navy)"><dt>Navy</dt><dd>#091B34</dd><dd>Dark background</dd></div>
+        </dl>
+      </section>
+      <section class="type" id="danko-digital" aria-labelledby="display">
+        <div class="description">
+          <h2 id="display">Danko Digital</h2>
+          <p>I started with Manrope and worked in the curves from my M and W. I save Danko Digital for titles and a few big headings.</p>
+          <label for="tester">Try your own heading</label>
+          <input type="search" id="tester" autocomplete="off" maxlength="60" placeholder="Type here" />
+        </div>
+        <dl class="samples">
+          <div>
+            <dt>Light <span>300</span></dt>
+            <dd style="font-weight: 300">Work in progress.</dd>
+          </div>
+          <div>
+            <dt>Normal <span>400</span></dt>
+            <dd style="font-weight: 400">Michael W. Danko</dd>
+          </div>
+          <div>
+            <dt>Heavy <span>800</span></dt>
+            <dd style="font-weight: 800">See it through.</dd>
+          </div>
+        </dl>
+        <div class="font-download">
+          <a href="../fonts/danko-digital.zip" download aria-describedby="font-formats">
+            Download Danko Digital <span aria-hidden="true">↓</span>
+          </a>
+          <p><span id="font-formats">Desktop &amp; web (ZIP)</span> · <a href="../fonts/OFL.txt">License</a></p>
+        </div>
+      </section>
+      <section class="standard" aria-labelledby="standard">
+        <div>
+          <h2 id="standard">Arial</h2>
+          <p>I use Arial for almost everything else. It’s easier to read, especially when I have a lot to say.</p>
+          <p class="alphabet">Aa Bb Cc Dd Ee Ff Gg <strong>0123456789</strong></p>
+        </div>
+        <img src="../images/mwd-link-preview.png" alt="On navy, the initials turn pearl and the period turns sky blue."
+          width="1200" height="630" />
+      </section>
+      <footer>
+        <a href="https://michaelwdanko.com/">michaelwdanko.com</a>
+        <nav aria-label="Individual downloads">
+          <a href="../images/mwd-wordmark.svg" download>Wordmark</a>
+          <a href="../images/mwd-profile-banner.png" download>Profile banner</a>
+          <a href="../images/mwd-link-preview.png" download>Link preview</a>
+          <a href="../fonts/danko-digital.zip" download>Fonts</a>
+          <a href="../output/pdf/mwd.pdf" download>PDF</a>
+          <a href="index.html.md" rel="alternate" type="text/markdown">Markdown for agents</a>
+        </nav>
+      </footer>
+    </main>
+    <script>
+      const input = document.querySelector("#tester");
+      const samples = [...document.querySelectorAll(".samples dd")];
+      const defaults = samples.map(sample => sample.textContent);
+      input.addEventListener("input", () => {
+        samples.forEach((sample, index) => {
+          sample.textContent = input.value.trim() || defaults[index];
+        });
+      });
+    </script>
+  </body>
+</html>
