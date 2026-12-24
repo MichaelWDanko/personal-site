@@ -249,6 +249,14 @@ footer { font-size: .76rem; }
 }
 
 .research-art { background: radial-gradient(circle, #183c68 0, #0a1729 58%); }
+.models-art {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: 1.1rem 1.25rem;
+  background: #fafaf7 url("images/local-models-landscape.webp") 37% bottom / max(100%, 488px) 100% no-repeat;
+}
+.models-art strong { font-size: 1.15rem; line-height: 32px; letter-spacing: -.04em; }
 .tether-art { display: block; padding: 1.1rem 1.25rem; background: linear-gradient(145deg, #eef5f8, #dcecf1); }
 .tether-art::before,
 .tether-art::after { display: none; }
@@ -327,6 +335,7 @@ footer { font-size: .76rem; }
 
 @media (max-width: 850px) {
   .work-art { height: 230px; }
+  .models-art + .work-copy h3 { font-size: min(2.1rem, 10vw); }
   .mode-line { margin-left: 0; }
 }
 
