@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 162" fill="none">
+  <defs>
+    <linearGradient id="fabric" x1=".2" y1=".1" x2=".8" y2="1">
+      <stop stop-color="#65dfff"/><stop offset=".45" stop-color="#268aff"/><stop offset="1" stop-color="#1642c8"/>
+    </linearGradient>
+    <linearGradient id="panel" x1=".3" y1="0" x2=".75" y2="1">
+      <stop stop-color="#e6fcff"/><stop offset=".35" stop-color="#83e4ff"/><stop offset="1" stop-color="#39a5ff"/>
+    </linearGradient>
+    <linearGradient id="shaft">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#d2efff"/><stop offset="1" stop-color="#659cf9"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(16 90 81)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M90 5v123" stroke="url(#shaft)" stroke-width="6"/>
+    <path d="M90 116v16a16 16 0 0 1-32 0" stroke="#2990fa" stroke-width="10"/>
+    <path d="M88 115v18c0 16-28 18-32-2" stroke="#89ebff" stroke-width="3"/>
+    <path d="M12 86C12 42 47 14 90 14s78 28 78 72q-17-19-36 0-42-22-84 0-20-19-36 0Z" fill="url(#fabric)" stroke="#9eefff" stroke-width="1.5"/>
+    <path d="M48 86C51 43 66 23 90 14c24 9 39 29 42 72q-42-22-84 0Z" fill="url(#panel)" stroke="#aff4ff" stroke-width="1.25"/>
+    <path d="M23 58Q33 32 65 22M62 53q6-17 19-25" stroke="#dbfbff" stroke-width="4"/>
+    <path d="M143 42q13 14 15 30" stroke="#50baff" stroke-width="3"/>
+    <path d="M19 18v13m-6-7h12M141 4v15m-7-8h14M156 105v9m-4-5h8" stroke="#a2ebff" stroke-width="2.5"/>
+  </g>
+</svg>

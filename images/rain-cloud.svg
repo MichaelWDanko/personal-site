@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" fill="none">
+  <defs>
+    <linearGradient id="cloud" x2=".25" y2="1">
+      <stop stop-color="#fff"/><stop offset=".46" stop-color="#deefff"/><stop offset="1" stop-color="#81b4fd"/>
+    </linearGradient>
+    <linearGradient id="shade" x1=".25" y1=".08" x2=".72" y2="1">
+      <stop stop-color="#9ab6f9" stop-opacity=".1"/><stop offset="1" stop-color="#3075e8"/>
+    </linearGradient>
+    <linearGradient id="rain" x2="0" y2="1">
+      <stop stop-color="#9af5ff"/><stop offset="1" stop-color="#2e91ff"/>
+    </linearGradient>
+    <path id="drop" d="M0 0C-2 4-8 9-8 13a4 4 0 0 0 8 1C2 10 0 2 0 0Z" fill="url(#rain)"/>
+  </defs>
+  <path d="M41 92a28 28 0 0 1-1-56q7-21 29-18a38 38 0 0 1 68 23 26 26 0 0 1 2 51Z" fill="url(#cloud)" stroke="#d6f4ff" stroke-width="1.5"/>
+  <path d="M14 64a28 28 0 0 0 27 28h98a26 26 0 0 0 0-52c-13 0-22 8-25 18 12-14 34-6 31 10-3 19-34 13-37-6-5 11-37 19-49-5-4 22-31 29-45 7Z" fill="url(#shade)"/>
+  <path d="M24 51q9-13 26-9m21-13q9-21 34-17" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <use href="#drop" x="40" y="103"/><use href="#drop" x="66" y="103"/><use href="#drop" x="92" y="103"/><use href="#drop" x="118" y="103"/><use href="#drop" x="144" y="103"/>
+  <use href="#drop" x="48" y="128"/><use href="#drop" x="74" y="128"/><use href="#drop" x="100" y="128"/><use href="#drop" x="126" y="128"/>
+</svg>

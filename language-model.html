@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How a language model works | Michael W. Danko</title>
+    <meta name="description" content="Follow one rainy walk through training a language model and getting a reply, one piece of text at a time." />
+    <link rel="canonical" href="https://michaelwdanko.com/language-model.html" />
+    <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://michaelwdanko.com/language-model.html" />
+    <meta property="og:title" content="How a language model works | Michael W. Danko" />
+    <meta property="og:description" content="An interactive walk through training a language model and getting a reply." />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="brand/identity.css" />
+    <link rel="stylesheet" href="styles.css?v=20261226-1" />
+    <link rel="stylesheet" href="language-model.css" />
+  </head>
+  <body class="article-page">
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+    <main class="container lesson">
+      <nav class="article-nav" aria-label="Site navigation">
+        <a class="article-return" href="./"><span aria-hidden="true">←</span> Home</a>
+        <a class="wordmark" href="./#building"><img src="images/mwd-wordmark.svg" width="90" height="24" alt="MWD, all projects" /></a>
+      </nav>
+      <header>
+        <h1>How a language model <em>works.</em></h1>
+        <p>If I tell you it’s raining and ask what to take on my walk, you might suggest an umbrella. How does a computer come up with the same answer?</p>
+      </header>
+
+      <section id="player" aria-label="Language model walkthrough" hidden>
+        <div class="chapters" role="group" aria-label="Jump to the start of a part">
+          <button id="train">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+            Train the model
+          </button>
+          <button id="ask">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18l-4 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3zM8 9h8m-8 4h5"/></svg>
+            Ask a question
+          </button>
+          <span id="count"></span>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <div id="stage"></div>
+          <div class="caption">
+            <h2 id="title"></h2>
+            <p id="explanation"></p>
+          </div>
+        </div>
+        <div class="transport">
+          <input id="seek" type="range" min="1" value="1" aria-label="Choose a scene" />
+          <div class="buttons">
+            <button id="play">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 2 18 10 4 18Z"/></svg>
+              <span>Play</span>
+            </button>
+            <button id="reset" title="Restart from the beginning" aria-label="Restart from the beginning">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>
+            </button>
+            <select id="speed" aria-label="Playback speed">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+            <button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+            <button id="next">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </section>
+      <noscript>
+        <p>A language model predicts the next piece of text, called a token. During training, a program hides “umbrella” in “It’s raining. Grab an umbrella.” It checks how much of a chance the model gave “umbrella” and adjusts numbers called weights to improve future predictions. One training step updates the weights once, often using many examples together.</p>
+        <p>When you ask what to take on a rainy walk, those weights stay fixed. The model uses your question to predict the first token, then your question and “Take” to predict “an.” It continues with “umbrella” and a period, then signals the end of the reply. Enable JavaScript to play through the example and compare training runs.</p>
+      </noscript>
+      <p class="note">I made up the numbers and simplified the way the text breaks into pieces so you can follow one example. This page doesn’t run a live model.</p>
+
+      <section class="compute" aria-labelledby="compute-title">
+        <h2 id="compute-title">Why does training take so much computing power?</h2>
+        <p>Every time the model makes a prediction, it uses its weights. During training, the computer also has to work backward to figure out how to adjust them. Now imagine doing both jobs for every piece of text in a library.</p>
+        <p>Try doubling each setting below. In this example, a bigger model uses more weights for each piece of text, or token. More tokens give it more to process in each step. More steps repeat the whole job.</p>
+        <form id="compare" hidden>
+          <div class="settings">
+            <label>Weights used per token
+              <select id="weights">
+                <option value="1">1 billion</option>
+                <option value="2">2 billion</option>
+                <option value="10">10 billion</option>
+              </select>
+            </label>
+            <label>Tokens per step
+              <select id="tokens">
+                <option value="1">100,000</option>
+                <option value="2">200,000</option>
+                <option value="10">1,000,000</option>
+              </select>
+            </label>
+            <label>Training steps
+              <select id="steps">
+                <option value="1">100,000</option>
+                <option value="2">200,000</option>
+                <option value="10">1,000,000</option>
+              </select>
+            </label>
+          </div>
+          <div class="comparison">
+            <div class="blocks" aria-hidden="true"></div>
+            <output for="weights tokens steps"></output>
+            <button type="reset">Reset</button>
+          </div>
+          <p>Each square represents the work of the starting run. This rough comparison assumes similar models that use all their weights for each token. It leaves out details like the extra work of comparing tokens in a long passage.</p>
+        </form>
+        <p>The teams training some of the most capable models, often called <strong>frontier models</strong>, have to deal with all three at once. They divide the calculations among many specialized chips. The chips can work on different parts of a batch at the same time, but they still have to share results to make the next update together.</p>
+        <details>
+          <summary>How I estimated the work</summary>
+          <p>I used a rule of thumb from <a href="https://arxiv.org/pdf/2001.08361#page=7">Scaling Laws for Neural Language Models</a> (section 2.1). For this type of model, doubling the number of weights roughly doubles the calculations per token. Doubling the tokens per step and the steps as well takes the estimate to eight times the original work. How long it takes depends on the hardware and how efficiently it’s used.</p>
+          <p>Google’s Machine Learning Crash Course has more on <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">batches and weight updates</a> and <a href="https://developers.google.com/machine-learning/crash-course/llm/transformers">how language models use context</a>.</p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+      <p>© <span id="year"></span> Michael W. Danko</p>
+    </footer>
+    <script src="script.js"></script>
+    <script src="language-model.js"></script>
+  </body>
+</html>

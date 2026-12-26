@@ -11,6 +11,7 @@ For a project that should look like my site, start with the Markdown file. It in
 ## Projects
 
 - [What I'm building and exploring](https://michaelwdanko.com/#building)
+- [How a language model works](https://michaelwdanko.com/language-model.html)
 - [Local AI agents on Apple silicon](https://models.michaelwdanko.com/)
 - [Cove Mail](https://covemail.ai/)
 - [Keystone](https://keystone.michaelwdanko.com/)
