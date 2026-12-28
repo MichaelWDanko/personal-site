@@ -3,14 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>How a language model works | Michael W. Danko</title>
-    <meta name="description" content="Follow one rainy walk through training a language model and getting a reply, one piece of text at a time." />
+    <meta name="description" content="How a language model learns from text and answers a question about a rainy walk, one token at a time." />
     <link rel="canonical" href="https://michaelwdanko.com/language-model.html" />
     <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://michaelwdanko.com/language-model.html" />
     <meta property="og:title" content="How a language model works | Michael W. Danko" />
-    <meta property="og:description" content="An interactive walk through training a language model and getting a reply." />
+    <meta property="og:description" content="How a language model learns from text, processes a prompt and builds a reply one token at a time." />
     <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
     <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
     <meta name="twitter:card" content="summary_large_image" />
@@ -18,115 +19,780 @@
     <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="brand/identity.css" />
     <link rel="stylesheet" href="styles.css?v=20261226-1" />
-    <link rel="stylesheet" href="language-model.css" />
+    <link rel="stylesheet" href="language-model.css?v=26" />
   </head>
-  <body class="article-page">
+  <body class="article-page" id="top">
     <div class="orb orb-a" aria-hidden="true"></div>
     <div class="orb orb-b" aria-hidden="true"></div>
-    <main class="container lesson">
-      <nav class="article-nav" aria-label="Site navigation">
-        <a class="article-return" href="./"><span aria-hidden="true">←</span> Home</a>
-        <a class="wordmark" href="./#building"><img src="images/mwd-wordmark.svg" width="90" height="24" alt="MWD, all projects" /></a>
+    <div class="guide-bar">
+      <nav class="article-nav" aria-label="Guide navigation">
+        <a class="wordmark" href="./">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="images/mwd-wordmark.svg?v=2#on-navy" />
+            <img src="images/mwd-wordmark.svg" width="90" height="24" alt="Michael W. Danko, home" />
+          </picture>
+        </a>
+        <details id="contents">
+          <summary>Contents</summary>
+          <div>
+            <a href="#top">Introduction</a>
+            <a class="chapter-link" href="#training">Training the model</a>
+            <a href="#tokens">Tokens and embeddings</a>
+            <a href="#layers-and-attention">Inside a Transformer</a>
+            <a href="#prediction">Prediction and feedback</a>
+            <a href="#scale">Training at scale</a>
+            <a href="#parameters">What counts toward 30B?</a>
+            <a href="#testing">Testing and fine-tuning</a>
+            <a class="chapter-link" href="#inference">Processing a prompt</a>
+            <a href="#choice">Choosing a token</a>
+            <a href="#reply">Building the reply</a>
+          </div>
+        </details>
       </nav>
+    </div>
+    <main class="container lesson">
       <header>
         <h1>How a language model <em>works.</em></h1>
-        <p>If I tell you it’s raining and ask what to take on my walk, you might suggest an umbrella. How does a computer come up with the same answer?</p>
+        <p>When people say “I asked AI,” they usually mean they asked a chatbot. The <strong>large language model (LLM)</strong> that writes the reply is one kind of artificial intelligence (AI).</p>
+        <p>If I ask what to take on a rainy walk, how does the model come up with “Take an umbrella”? The answer starts with <a href="#training">training</a>, long before the model <a href="#inference">processes my question</a>.</p>
       </header>
 
-      <section id="player" aria-label="Language model walkthrough" hidden>
-        <div class="chapters" role="group" aria-label="Jump to the start of a part">
-          <button id="train">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
-            Train the model
-          </button>
-          <button id="ask">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18l-4 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3zM8 9h8m-8 4h5"/></svg>
-            Ask a question
-          </button>
-          <span id="count"></span>
-        </div>
-        <div aria-live="polite" aria-atomic="true">
-          <div id="stage"></div>
-          <div class="caption">
-            <h2 id="title"></h2>
-            <p id="explanation"></p>
+      <section class="chapter" id="training" aria-labelledby="training-heading">
+        <h2 id="training-heading">Training the model</h2>
+        <div class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <p>A simple rule could suggest an umbrella whenever I mention rain. That would work for my walk, but what if I asked “How much rain does my garden need?” How does a language model learn to tell those questions apart?</p>
+              <p>During <strong>training</strong>, a language model practices predicting what comes next in passages people have already written. One story might include the line “It’s raining. Grab an umbrella.” In this example, the model uses “It’s raining. Grab an” to predict the next word.</p>
+            </div>
+            <figure class="diagram example">
+              <div>
+                <img src="images/rain-cloud.svg" alt="" width="108" height="90" />
+                <span>It’s raining. <br />Grab an …</span>
+              </div>
+              <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 10h43m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></svg>
+              <div>
+                <img src="images/umbrella.svg" alt="" width="100" height="90" />
+                <strong>umbrella.</strong>
+              </div>
+              <figcaption>The training text already contains the answer.</figcaption>
+            </figure>
+            <div>
+              <p>The model uses a set of numbers to make its predictions. Many of those numbers start out random. Early in training, the sample model might give “apple” a 12% chance of coming next and “umbrella” just 3%.</p>
+              <p>The training program knows which word actually came next because it has the whole story. It uses the 3% the model gave “umbrella” to measure how far off the prediction was, then adjusts the numbers a little. Over many examples, the model can pick up patterns that help it finish a sentence it’s never seen before.</p>
+            </div>
           </div>
         </div>
-        <div class="transport">
-          <input id="seek" type="range" min="1" value="1" aria-label="Choose a scene" />
-          <div class="buttons">
-            <button id="play">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4 2 18 10 4 18Z"/></svg>
-              <span>Play</span>
-            </button>
-            <button id="reset" title="Restart from the beginning" aria-label="Restart from the beginning">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>
-            </button>
-            <select id="speed" aria-label="Playback speed">
-              <option value="0.5">0.5×</option>
-              <option value="1" selected>1×</option>
-              <option value="1.5">1.5×</option>
-              <option value="2">2×</option>
-            </select>
-            <button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button>
-            <button id="next">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-          </div>
-        </div>
-      </section>
-      <noscript>
-        <p>A language model predicts the next piece of text, called a token. During training, a program hides “umbrella” in “It’s raining. Grab an umbrella.” It checks how much of a chance the model gave “umbrella” and adjusts numbers called weights to improve future predictions. One training step updates the weights once, often using many examples together.</p>
-        <p>When you ask what to take on a rainy walk, those weights stay fixed. The model uses your question to predict the first token, then your question and “Take” to predict “an.” It continues with “umbrella” and a period, then signals the end of the reply. Enable JavaScript to play through the example and compare training runs.</p>
-      </noscript>
-      <p class="note">I made up the numbers and simplified the way the text breaks into pieces so you can follow one example. This page doesn’t run a live model.</p>
 
-      <section class="compute" aria-labelledby="compute-title">
-        <h2 id="compute-title">Why does training take so much computing power?</h2>
-        <p>Every time the model makes a prediction, it uses its weights. During training, the computer also has to work backward to figure out how to adjust them. Now imagine doing both jobs for every piece of text in a library.</p>
-        <p>Try doubling each setting below. In this example, a bigger model uses more weights for each piece of text, or token. More tokens give it more to process in each step. More steps repeat the whole job.</p>
-        <form id="compare" hidden>
-          <div class="settings">
-            <label>Weights used per token
-              <select id="weights">
-                <option value="1">1 billion</option>
-                <option value="2">2 billion</option>
-                <option value="10">10 billion</option>
-              </select>
-            </label>
-            <label>Tokens per step
-              <select id="tokens">
-                <option value="1">100,000</option>
-                <option value="2">200,000</option>
-                <option value="10">1,000,000</option>
-              </select>
-            </label>
-            <label>Training steps
-              <select id="steps">
-                <option value="1">100,000</option>
-                <option value="2">200,000</option>
-                <option value="10">1,000,000</option>
-              </select>
-            </label>
+        <section id="data" class="topic">
+          <h3>Why one story isn’t enough</h3>
+          <p>A model trained on the same story one hundred times could learn that “umbrella” comes after “Grab an” without ever making the connection between rain and umbrellas. That works right up until the next story says “It’s lunchtime. Grab an apple.”</p>
+          <p>In both stories, the model has to predict what comes after “Grab an,” but those two words alone give it no way to tell the stories apart. The clue is in the previous sentence. “It’s raining” makes an umbrella a good choice, while “It’s lunchtime” makes an apple a better fit.</p>
+          <p>If every story about rain involved going for a walk, the model would get very little practice with questions like mine about the garden. A passage about watering tomatoes gives it a chance to learn how the same word, “rain,” can lead to a very different answer.</p>
+          <details>
+            <summary>How do teams choose the training text?</summary>
+            <p>The collection of text a team uses to train a model is called a <strong>corpus</strong>. A team building a general-purpose assistant might include stories, instructions and conversations in several languages. For a more specialized model, the team can include more examples of the kind of work people will ask it to do.</p>
+            <p>OpenAI trained the original Codex model on publicly available code from GitHub. A Python file might include a comment like “Sort the orders by date” right above the code that does it. Seeing the two together gives the model practice turning a request into working code. For help with debugging, a team could also include examples of errors, the code that caused them and how the programmer fixed them.</p>
+            <p>For medical research, the team behind BioGPT trained the model on 15 million abstracts from PubMed. An abstract is a short summary of a research paper that often describes who took part in a study, what the researchers measured and what they found. One way to test the model is to leave out the authors’ conclusion and ask it to answer the research question using the results.</p>
+            <p>Teams filter out unusable passages and look for duplicate copies of the same writing. They also decide how often the model sees each kind of text, which affects how much practice it gets with each subject, language and style of writing.</p>
+          </details>
+        </section>
+
+        <section id="tokens" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>From words to numbers</h3>
+              <p>The first step in calculating that 3% chance of “umbrella” coming next is turning the story into numbers.</p>
+              <p>A program called a <strong>tokenizer</strong> splits the story into pieces called <strong>tokens</strong>. A token might be a punctuation mark, part of a word or a whole word along with the space before it. Even a word as short as “It’s” can take several tokens.</p>
+              <p>The tokenizer’s <strong>vocabulary</strong> pairs each piece of text with a number called a token ID. Since it can reuse those pieces, it doesn’t need a dictionary entry for every word in the language. It might split “raincoat” into “rain” and “coat” while keeping “raining” together. Both words start with the same four letters, but only the first uses a separate token for “rain.”</p>
+              <p>Different models can use different tokenizers, each with its own vocabulary and rules for splitting up text. One might keep “lunchtime” together while another splits it into “lunch” and “time,” using an extra token for the same word.</p>
+              <p>The model predicts the next token, which can be just part of the next word. Throughout this article, the sample tokenizer  keeps things simple by leaving out spaces and treating each word and punctuation mark as a separate token. In this example, “umbrella” takes just one token.</p>
+              <p>Each colored block shows a token with its ID underneath. Both periods have the same ID, so the seven tokens use six different IDs. “Grab” and “an” are separate tokens with IDs 31 and 23.</p>
+              <p>The model uses each ID to look up a row of numbers in its <strong>embedding table</strong>. The numbers in row 31 are the <strong>embedding values</strong> for “Grab,” and the ones in row 23 are the embedding values for “an.” They give the model a starting point each time it sees those tokens.</p>
+            </div>
+            <figure class="diagram lookup">
+              <figcaption>Seven tokens, six different IDs</figcaption>
+              <div class="token-strip" role="img" aria-label="It’s, ID 42. Raining, ID 805. Period, ID 9. Grab, ID 31. An, ID 23. Umbrella, ID 94. Period, ID 9.">
+                <span><b>It’s</b><small>42</small></span>
+                <span class="rain"><b>raining</b><small>805</small></span>
+                <span class="period"><b>.</b><small>9</small></span>
+                <span class="grab"><b>Grab</b><small>31</small></span>
+                <span class="an"><b>an</b><small>23</small></span>
+                <span class="umbrella"><b>umbrella</b><small>94</small></span>
+                <span class="period"><b>.</b><small>9</small></span>
+              </div>
+              <table>
+                <caption>Three rows from the embedding table</caption>
+                <thead><tr><th scope="col">Token</th><th colspan="6" scope="colgroup">Embedding (6 values)</th></tr></thead>
+                <tbody>
+                  <tr class="rain" data-token-id="805"><th scope="row">raining <span>Row 805</span></th><td>0.14</td><td>−0.06</td><td>0.22</td><td>0.10</td><td>−0.08</td><td>−0.31</td></tr>
+                  <tr class="grab" data-token-id="31"><th scope="row">Grab <span>Row 31</span></th><td>−0.08</td><td>0.21</td><td>0.12</td><td>0.04</td><td>0.08</td><td>0.05</td></tr>
+                  <tr class="an" data-token-id="23"><th scope="row">an <span>Row 23</span></th><td>0.11</td><td>0.04</td><td>−0.15</td><td>−0.06</td><td>0.12</td><td>0.27</td></tr>
+                </tbody>
+              </table>
+            </figure>
+            <div>
+              <p>Within the embedding table, every token ID is mapped to an embedding value, which is a <strong>vector</strong>, or an ordered list of numbers. The numbers within a vector are its <strong>components</strong>. In row 805 of the embedding table, the first vector component for “raining” is 0.14. The model learns patterns across all six component values, so there’s no single column that reliably tells it how wet something is.</p>
+              <p>Before training begins, the model’s designers choose the <strong>embedding dimension</strong>, or how many values go in each vector. The sample model uses six for every token, even a period.</p>
+              <p>Each value in the embedding table is a <strong>parameter</strong>, one of the numbers the training program can adjust. The token ID for “raining” stays 805 while the six values in row 805 can change. If “raining” and “drizzling” often appear in similar sentences, the model can learn similar patterns of numbers for those two tokens.</p>
+              <p>With 1,000 tokens in the vocabulary and six values per vector, the table would hold 6,000 parameters. The model has other parameters it uses to combine clues and predict what comes next. They all count toward the <a href="#parameters">size of the model</a>.</p>
+            </div>
           </div>
-          <div class="comparison">
-            <div class="blocks" aria-hidden="true"></div>
-            <output for="weights tokens steps"></output>
-            <button type="reset">Reset</button>
+          <details>
+            <summary>How many values do larger models use?</summary>
+            <p>The 8B in Meta’s Llama 3 8B means the whole model has about 8 billion parameters. Each token embedding has 4,096 values. Llama 3 70B has about 70 billion parameters and uses 8,192 values per embedding.</p>
+          </details>
+          <details>
+            <summary>What happens to the spaces between words?</summary>
+            <p>The space between “Grab” and “an” can be part of the token for “an.” In this view of the rain story from <a href="https://developers.openai.com/api/docs/tokenizer">OpenAI’s tokenizer</a>, each block shows one GPT-5 token and ␣ marks a space.</p>
+            <div class="token-strip actual" role="img" aria-label="Eight tokens. It, apostrophe s, space raining, period, space Grab, space an, space umbrella, period.">
+              <div><b>It</b><b class="ending">’s</b><b class="rain">␣raining</b><b class="period">.</b></div>
+              <div><b class="grab">␣Grab</b><b class="an">␣an</b><b class="umbrella">␣umbrella</b><b class="period">.</b></div>
+            </div>
+            <p>“Grab an” still takes two tokens, but the story now has eight because the tokenizer splits “It’s” into two pieces, <i>It</i> and <i>’s</i>. The training diagrams use the simplified seven-token version and its example IDs.</p>
+          </details>
+          <details class="token-comparison">
+            <summary>How do two models split the same text?</summary>
+            <p>The lunch story reads “It’s lunchtime. Grab an apple.” Here’s how two models split that text in <a href="https://developers.openai.com/api/docs/tokenizer">OpenAI’s tokenizer</a>, with one block per token and ␣ marking a space.</p>
+            <p><strong>GPT-5 · 8 tokens</strong></p>
+            <div class="token-strip actual" role="img" aria-label="It, apostrophe s, space lunchtime, period, space Grab, space an, space apple, period.">
+              <div><b>It</b><b class="ending">’s</b><b class="lunchtime">␣lunchtime</b><b class="period">.</b></div>
+              <div><b class="grab">␣Grab</b><b class="an">␣an</b><b class="apple">␣apple</b><b class="period">.</b></div>
+            </div>
+            <p><strong>GPT-4 (legacy) · 9 tokens</strong></p>
+            <div class="token-strip actual" role="img" aria-label="It, apostrophe s, space lunch, time, period, space Grab, space an, space apple, period.">
+              <div><b>It</b><b class="ending">’s</b><b class="lunch">␣lunch</b><b class="time">time</b><b class="period">.</b></div>
+              <div><b class="grab">␣Grab</b><b class="an">␣an</b><b class="apple">␣apple</b><b class="period">.</b></div>
+            </div>
+            <p>GPT-5 keeps “lunchtime” together, while GPT-4 splits it into “lunch” and “time,” adding one token. Even when the two tokenizers agree on where to split the text, they can assign different IDs. The token “␣an” has ID 448 in GPT-5 and ID 459 in GPT-4.</p>
+          </details>
+          <details>
+            <summary>How do token IDs and embeddings fit together?</summary>
+            <p>The rain story has five words and two periods. Since both periods have ID 9, the model uses the same six parameters from row 9 twice. It looks up seven tokens but only needs six different rows, and each parameter counts just once.</p>
+            <p>The tokenizer and the model have to agree on what each ID represents. If a different tokenizer gave “sunshine” ID 805, the model would still look up row 805 and use the numbers it learned for “raining.”</p>
+          </details>
+          <details>
+            <summary>How does a tokenizer build its vocabulary?</summary>
+            <p>One way is to start with small pieces of text and repeatedly join pairs that appear together often. With this method, called <strong>byte pair encoding</strong>, the tokenizer might learn “rain” from weather reports and “coat” from clothing descriptions. It could then use those two IDs for “raincoat” even if that word never appeared in either collection.</p>
+            <p>The tokenizer keeps the rules for joining those pieces, so it splits the same passage the same way each time. Changing a capital letter or adding a space can change which pieces it uses.</p>
+          </details>
+        </section>
+
+        <section id="layers-and-attention" class="topic illustrated">
+          <div class="explanation">
+            <div class="transformer-text">
+              <h3 data-step>Inside a Transformer</h3>
+              <p>During training, the program already has all seven tokens in “It’s raining. Grab an umbrella.” How does the model get any practice predicting “umbrella” when the answer is right there in the story?</p>
+              <p>A <strong>Transformer</strong> is a type of architecture that lets a language model use clues from other tokens to interpret each token in context.</p>
+              <p>Throughout this article, I’m using a <strong>decoder-only Transformer</strong>. When predicting what comes next, this type of model can use only the current token and the ones before it.</p>
+              <p>To predict “an,” the model can use only the first four tokens, up through “Grab.” To predict “umbrella,” it can also use the fifth token, “an.” Since the story already supplies “an,” the model can work on both predictions at once. The training program checks each one separately.</p>
+              <figure class="diagram" data-visual="training-pairs">
+                <div class="stage">
+                  <h4 id="training-pairs">One story, two predictions</h4>
+                  <p>The story supplies “an.” It’s the answer in the first row and part of the input in the second.</p>
+                  <div class="training-pairs" role="img" aria-label="After the four tokens “It’s,” “raining,” a period and “Grab,” the next token is “an.” After all five, the next token is “umbrella.”">
+                    <span>What the model can use</span><span>Next in the story</span>
+                    <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <b class="grab">Grab</b></div>
+                    <i aria-hidden="true"></i><b class="an">an</b>
+                    <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <b class="grab">Grab</b> <b class="an">an</b></div>
+                    <i aria-hidden="true"></i><b class="umbrella">umbrella</b>
+                  </div>
+                </div>
+              </figure>
+
+              <h4 id="word-order" data-step>Combining a token with its position</h4>
+              <p>“Rain follows sun” and “Sun follows rain” use the same words but give very different forecasts. Since the embedding for a token is the same wherever it appears, how does the model keep track of word order?</p>
+              <p>The sample model has a second table called the <strong>position table</strong>. The embedding table holds a vector for each token, while the position table holds a vector for each place in the passage. In both tables, the model learns six values per row during training.</p>
+              <p>In “It’s raining. Grab an umbrella.” the first period counts as the third token, so “Grab” comes fourth and “an” comes fifth. The token ID for “an” is 23. The model looks up row 23 in the embedding table and row 5 in the position table.</p>
+              <p>If the passage began with “Grab an umbrella” instead, “an” would be second. The model would still use row 23 for its embedding, but it would get its position vector from row 2.</p>
+              <p>In the rain story, the model adds the embedding vector from row 23 to the position vector from row 5, one column at a time. The six sums form a <strong>temporary vector</strong> for “an.” The first column gives us 0.11&nbsp;+&nbsp;0.06&nbsp;=&nbsp;<strong>0.17</strong>.</p>
+              <figure class="diagram" data-visual="lookup-step">
+                <div class="stage">
+                  <h4 id="temporary-vector">Calculating the temporary vector</h4>
+                  <p><span class="lookup-detail">“an” is fifth and has ID 23.</span> The model adds the two rows one column at a time. <span class="choice-hint" hidden>Choose a token to see its two rows.</span></p>
+                  <div class="lookup-step">
+                    <div class="token-strip" role="img" aria-label="First comes “It’s,” then “raining,” a period, “Grab” and finally “an” in fifth place.">
+                      <span><b>It’s</b><small>1st</small></span>
+                      <span><b>raining</b><small>2nd</small></span>
+                      <span><b>.</b><small>3rd</small></span>
+                      <span><b>Grab</b><small>4th</small></span>
+                      <span><b class="an">an</b><small>5th</small></span>
+                    </div>
+                    <table class="lookup-values" aria-label="Adding six pairs of vector values for “an” in position five">
+                      <tbody>
+                        <tr><th scope="row">Embedding <span>row 23</span></th><td>0.11</td><td>0.04</td><td>−0.15</td><td>−0.06</td><td>0.12</td><td>0.27</td></tr>
+                        <tr><th scope="row">Position <span>row 5</span></th><td>0.06</td><td>−0.02</td><td>0.05</td><td>0.02</td><td>−0.03</td><td>0.03</td></tr>
+                      </tbody>
+                      <tfoot>
+                        <tr><th scope="row">Temporary <span>vector</span></th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </figure>
+              <p>The model keeps all 12 original values in the two tables. As it processes the story, it can change the six values in the temporary vector without changing either of the original rows.</p>
+              <details>
+                <summary>Do the two tables need the same number of columns?</summary>
+                <p>The vectors need the same number of components when the model adds them, but the tables can start with different widths. Meta’s OPT-350M, for example, stores 512 values per token and 1,024 per position. It converts the token vector to 1,024 values before adding the position vector.</p>
+              </details>
+              <details>
+                <summary>Can a model trained on 1,000-token passages handle 2,000 tokens?</summary>
+                <p>The model counts positions within each group of tokens it processes together, called a <strong>sequence</strong>. A training program can feed the model billions of tokens in 1,000-token sequences because each new sequence can start again at position 1.</p>
+                <p>If the sample model has only 1,000 rows in its position table, it runs out of rows at token 1,001. The software running it could reject a 2,000-token request, shorten it or process it in separate pieces. If “It’s raining” is in the first piece and my question about a walk is in the second, treating them separately leaves out the weather clue when the model answers.</p>
+                <p>A model with 2,000 rows in its position table can look up all 2,000 positions. If every training sequence used only the first 1,000, predictions later in the passage may be less reliable because the model never practiced using those positions.</p>
+              </details>
+
+              <h4 id="what-a-layer-does" data-step>How a layer adds context</h4>
+              <p>If I write out the part of the story the model can use to predict “umbrella,” I’ve got five tokens on my sheet of paper. Each token gets a row with its position, its text and the six components of its temporary vector.</p>
+              <p>If I replace “raining” with “lunchtime,” only the second row changes. The token “an” still has ID 23 and still comes fifth, so its starting vector is identical in both stories. How does the model use a clue three tokens back to make a different prediction after “an”?</p>
+              <p>The sample model has three <strong>layers</strong>. Each layer performs a series of calculations to update the temporary vector for every token in the passage.</p>
+              <p>Within each layer, <strong>attention</strong> brings clues from earlier tokens into the row being updated. For “Grab,” the fourth token, attention can use the first four rows. For “an,” the fifth token, it can use all five, including the one for “raining.”</p>
+              <p>Whether it uses four rows or five, attention calculates <strong>six adjustments per token</strong> because each temporary vector has six components. The layer adds each adjustment to its matching component.</p>
+              <figure class="diagram" data-visual="layer-start">
+                <div class="stage">
+                  <h4 id="starting-vector">The starting row for “an”</h4>
+                  <p>Each token has a row. In both stories, “an” is fifth and its first component is 0.17.</p>
+                  <div class="layer-start">
+                    <div class="token-sheet">
+                      <table>
+                        <caption>Five tokens, six values per vector</caption>
+                        <thead><tr><th scope="col" aria-label="Token number"><span>Token </span>#</th><th scope="col">Text</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+                        <tbody>
+                          <tr data-token-id="42"><td>1</td><th scope="row">It’s</th><td>0.12</td><td>0.03</td><td>−0.05</td><td>0.01</td><td>0.11</td><td>0.10</td></tr>
+                          <tr data-token-id="805"><td>2</td><th scope="row">raining</th><td>0.13</td><td>−0.02</td><td>0.20</td><td>0.12</td><td>−0.09</td><td>−0.30</td></tr>
+                          <tr data-token-id="9"><td>3</td><th scope="row">.</th><td>−0.13</td><td>0.11</td><td>−0.01</td><td>0.05</td><td>0.09</td><td>0.05</td></tr>
+                          <tr data-token-id="31"><td>4</td><th scope="row">Grab</th><td>−0.15</td><td>0.22</td><td>0.01</td><td>0.08</td><td>0.07</td><td>0.05</td></tr>
+                          <tr data-token-id="23"><td>5</td><th scope="row">an</th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="calculation">
+                      <span><small>Embedding</small>0.11</span> + <span><small>Position</small>0.06</span> = <b><small>Start</small>0.17</b>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+
+              <section id="attention">
+                <h4 id="layer-weights" data-step>How attention calculates the first adjustment</h4>
+                <p>To predict the sixth token in the rain story, the model can use information from all five preceding tokens. Since “an” is the fifth token, its temporary vector is the one the model will eventually use to make that prediction.</p>
+                <p>How does attention use all five tokens to figure out how much to add to the first component of the temporary vector for “an”?</p>
+                <p>Attention calculates a separate sum for each token in “It’s raining. Grab an” so it can decide how much of each sum to use.</p>
+                <p>To calculate the first adjustment, layer 1 uses six <strong>weights</strong>, one for each component in our temporary vector. A weight is a parameter that acts as a multiplier.</p>
+                <p>For “an,” the first component value for the temporary vector is <strong>0.17</strong>. For this calculation, layer 1 uses a weight of 1.20 for the first component of every token’s temporary vector, so 0.17&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.204.</p>
+                <p>Attention repeats this calculation for the remaining five vector components using their corresponding weights, then adds all six results together to get a <strong>weighted sum</strong> of 0.10 for “an.”</p>
+                <p>Layer 1 uses the same six weights for all five tokens. The temporary vector for “raining” has different component values, so its weighted sum is 0.40.</p>
+                <p>If the model were predicting token 1,001 and could use all 1,000 preceding tokens, it would still use those same six weights to calculate 1,000 weighted sums.</p>
+                <figure class="diagram" data-visual="weight-step">
+                  <div class="stage">
+                    <h4 id="weighted-sum">One weighted sum per token</h4>
+                    <p>Each component of the temporary vector has its own weight. <span class="choice-hint" hidden>Choose another token to see the component values change while the weights stay the same.</span></p>
+                    <div class="weight-step">
+                      <div class="value-choices" role="group" aria-label="Choose a token to see its calculation" hidden></div>
+                      <table class="math-table">
+                        <caption>Story position 5 · 6 values per vector</caption>
+                        <thead><tr><th scope="col" aria-label="Component number">Component #</th><th scope="col">Component Value</th><td></td><th scope="col">Weight</th><td></td><th scope="col">Result</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">1</th><td>0.17</td><td>×</td><td>1.20</td><td>=</td><td>0.204</td></tr>
+                          <tr><th scope="row">2</th><td>0.02</td><td>×</td><td>0.50</td><td>=</td><td>0.010</td></tr>
+                          <tr><th scope="row">3</th><td>−0.10</td><td>×</td><td>1.00</td><td>=</td><td>−0.100</td></tr>
+                          <tr><th scope="row">4</th><td>−0.04</td><td>×</td><td>0.50</td><td>=</td><td>−0.020</td></tr>
+                          <tr><th scope="row">5</th><td>0.09</td><td>×</td><td>−0.20</td><td>=</td><td>−0.018</td></tr>
+                          <tr><th scope="row">6</th><td>0.30</td><td>×</td><td>0.08</td><td>=</td><td>0.024</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row" colspan="5">Sum for “an”</th><td>0.10</td></tr></tfoot>
+                      </table>
+                    </div>
+                  </div>
+                </figure>
+                <details id="weight-count">
+                  <summary>How many weights does the model need for six input components?</summary>
+                  <p>Each input needs a matching weight. The six weights in the example produce one sum per token. To produce six sums per token, this part of the layer uses six sets of six weights, or 36 weights in all.</p>
+                  <p>Even a weight of 0 counts as a parameter, though it leaves that input out of the sum. A weight of 2 doubles the input and a negative weight reverses its sign.</p>
+                  <p>The number of outputs can differ from the number of inputs. Eight sets of six weights would turn six inputs into eight outputs using 48 weights. To add the result back to the original vector, the model could use six sets of eight weights to bring it back to six components.</p>
+                  <p>For example, Meta’s OPT-350M stores 512 values per token and 1,024 per position. It uses 1,024 sets of 512 weights to convert each token embedding to 1,024 values so it can add the position vector.</p>
+                </details>
+
+                <h4 id="token-shares" data-step>How much each token contributes</h4>
+                <p>Now that the model has a weighted sum for each of the five rows, it needs to work out how much of each sum to use for “an.”</p>
+                <p>Attention uses another set of weights to turn the row for “an” into a vector that describes what to look for. A separate set of weights turns each of the five rows into a vector to compare it with.</p>
+                <p>For each comparison, attention multiplies matching components of the two vectors and adds the results. It converts the five results into percentages that add up to 100%. Each percentage is that row’s <strong>share</strong> of the mix for “an.” The model stores the weights, but it calculates these shares from the passage it’s reading.</p>
+                <p>Each row’s <strong>contribution</strong> is its weighted sum multiplied by its share. The share for “raining” is 10%, so its contribution is 0.40&nbsp;×&nbsp;10%&nbsp;=&nbsp;0.04. The period gets a larger share, 27%, but its sum is −0.10, so it brings the total down by 0.027.</p>
+                <p>The five contributions add up to <strong>+0.05</strong>. The layer adds that adjustment to the first component of the temporary vector for “an,” so 0.17&nbsp;+&nbsp;0.05&nbsp;=&nbsp;0.22. If the adjustment were zero, the value would stay at 0.17.</p>
+                <p>Each of the other five components has its own set of six weights. For each one, the layer calculates five new weighted sums and uses the same percentages to combine them.</p>
+                <p>When I replace “raining” with “lunchtime,” the weights stay the same, but the model gets different sums and percentages. This time the five contributions add up to −0.04, so the first component drops from 0.17 to 0.13. Changing one word in the previous sentence has now changed the vector for “an.”</p>
+                <figure class="diagram" data-visual="mix-step">
+                  <div class="stage">
+                    <h4 id="attention-contributions">Five contributions, one adjustment</h4>
+                    <p>In the rain story, “raining” adds 0.04 to the first component for “an.” The period subtracts 0.027.</p>
+                    <div class="mix-step">
+                      <table class="math-table" aria-label="Contributions to the first adjustment for “an” in the rain story">
+                        <thead><tr><th scope="col">Token</th><th scope="col">Sum</th><td></td><th scope="col">Share</th><td></td><th scope="col">Contribution</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">It’s</th><td>0.10</td><td>×</td><td>18%</td><td>=</td><td>0.018</td></tr>
+                          <tr><th scope="row">raining</th><td>0.40</td><td>×</td><td>10%</td><td>=</td><td>0.040</td></tr>
+                          <tr><th scope="row">.</th><td>−0.10</td><td>×</td><td>27%</td><td>=</td><td>−0.027</td></tr>
+                          <tr><th scope="row">Grab</th><td>−0.03</td><td>×</td><td>20%</td><td>=</td><td>−0.006</td></tr>
+                          <tr><th scope="row">an</th><td>0.10</td><td>×</td><td>25%</td><td>=</td><td>0.025</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row" colspan="5">Total adjustment</th><td>+0.05</td></tr></tfoot>
+                      </table>
+                      <div class="calculation">
+                        <span><small>Start</small>0.17</span> + <span><small>Adjustment</small>0.05</span> = <b><small>Result</small>0.22</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+                <details>
+                  <summary>How does attention decide what to include?</summary>
+                  <p>During training, the program can process all seven positions at once because a <strong>causal mask</strong> keeps each position from seeing what comes next. At “Grab” the model can use the first four tokens, and at “an” it can use the first five. Neither position can see “umbrella.”</p>
+                  <p>One set of attention calculations is called a <strong>head</strong>. It produces three vectors at each position. The <strong>query</strong> describes what to look for, and the <strong>key</strong> is the vector to compare it with. The model compares the query for “an” with each of the five keys it can see. It scales the results, then uses a function called softmax to turn them into percentage shares.</p>
+                  <p>The third vector, the <strong>value</strong>, holds the information to mix. The weighted sum of 0.40 for “raining” is one component of that vector. In the diagram, a thicker line represents a larger share. To find the contribution to the first component, the model also needs the weighted sum for that row.</p>
+                  <figure class="diagram attention">
+                    <figcaption>Each token’s share of the mix for “an”</figcaption>
+                    <div>
+                      <span>It’s<small>18%</small></span>
+                      <span>raining<small>10%</small></span>
+                      <span>.<small>27%</small></span>
+                      <span>Grab<small>20%</small></span>
+                      <span>an<small>25%</small></span>
+                    </div>
+                    <svg viewBox="0 0 500 94" aria-hidden="true" fill="none" stroke="#72dbff">
+                      <path d="M50 0 Q250 62 450 90" stroke-width="4.6" />
+                      <path d="M150 0 Q300 62 450 90" stroke-width="3" />
+                      <path d="M250 0 Q350 62 450 90" stroke-width="6.4" />
+                      <path d="M350 0 Q400 62 450 90" stroke-width="5" />
+                      <path d="M450 0 V90" stroke-width="6" />
+                    </svg>
+                    <span>Shares for “an”</span>
+                  </figure>
+                  <p>The example follows one entry in one head and uses its sum directly as the adjustment. A typical Transformer combines the results from several heads using more learned weights.</p>
+                </details>
+              </section>
+
+              <h4 id="feed-forward" data-step>How layer 1 finishes updating “an”</h4>
+              <p>Attention has brought clues from the other tokens into the row for “an,” so the second part of layer 1 can work on that row alone. This <strong>feed-forward network</strong> looks for patterns in each updated row and calculates another adjustment for each of its six components. “Feed-forward” means the numbers move through the network in one direction, from inputs to outputs.</p>
+              <p>Back in the rain story, the updated vector for “an” reads 0.22, 0.04, −0.06, −0.08, 0.10 and 0.28. To calculate how much to add to 0.22, the network starts with a weighted sum of all six values.</p>
+              <p>The network uses its own weights. Where attention multiplied the first input by 1.20, the feed-forward network uses 0.50, so 0.22 contributes 0.11 to the sum.</p>
+              <p>The six results add up to 0.06. The network keeps positive sums and replaces negative ones with zero, so some patterns affect the result while others contribute nothing. Since 0.06 is positive, the network multiplies it by one more weight, −0.50.</p>
+              <p>Multiplying 0.06 by −0.50 gives −0.03. The layer adds that adjustment to the 0.22 from attention, bringing the first value down to 0.19. In a larger network, many calculations like this one can contribute to a single adjustment.</p>
+              <figure class="diagram" data-visual="layer-step">
+                <div class="stage">
+                  <h4 id="feed-forward-calculation">How the feed-forward network works</h4>
+                  <p>The network uses all six values in the updated vector for “an” to calculate how much to add to the first one.</p>
+                  <div class="layer-step">
+                    <table class="math-table" aria-label="A calculation in the feed-forward network">
+                      <thead><tr><th scope="col">Input</th><td></td><th scope="col">Weight</th><td></td><th scope="col">Result</th></tr></thead>
+                      <tbody>
+                        <tr><td>0.22</td><td>×</td><td>0.50</td><td>=</td><td>0.11</td></tr>
+                        <tr><td>0.04</td><td>×</td><td>1.00</td><td>=</td><td>0.04</td></tr>
+                        <tr><td>−0.06</td><td>×</td><td>0.50</td><td>=</td><td>−0.03</td></tr>
+                        <tr><td>−0.08</td><td>×</td><td>0.25</td><td>=</td><td>−0.02</td></tr>
+                        <tr><td>0.10</td><td>×</td><td>0.30</td><td>=</td><td>0.03</td></tr>
+                        <tr><td>0.28</td><td>×</td><td>−0.25</td><td>=</td><td>−0.07</td></tr>
+                      </tbody>
+                      <tfoot><tr><th scope="row" colspan="4">Sum</th><td>0.06</td></tr></tfoot>
+                    </table>
+                    <div class="output-weight">0.06 × (−0.50) = −0.03</div>
+                    <div class="calculation">
+                      <span><small>After attention</small>0.22</span> − <span><small>Decrease</small>0.03</span> = <b><small>Result</small>0.19</b>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+
+              <h4 id="next-layer" data-step>What layer 2 receives</h4>
+              <p>Layer 1 has now updated each component of the vector for “an” twice, first with attention and then with the feed-forward network. The first value went from 0.17 to 0.22 and then to 0.19. The full vector going into layer 2 is 0.19, 0.06, −0.08, −0.05, 0.07 and 0.34.</p>
+              <p>Layer 1 passes the whole sheet to layer 2, including the updated rows for the other four tokens. By now, even the row for “Grab” can carry a clue about the weather. Layer 2 can build on those connections as it repeats both calculations with its own weights.</p>
+              <p>Layer 2 passes its updated sheet to layer 3. Throughout the prediction, the temporary vectors change while the weights stay fixed.</p>
+              <figure class="diagram" data-visual="layer-sheets">
+                <div class="stage layer-example">
+                  <h4 id="layer-handoff">From layer 1 to layer 2</h4>
+                  <div class="layer-sheets">
+                    <div class="row-update">
+                      <svg viewBox="0 0 20 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 2v43m-8-8 8 8 8-8"/>
+                      </svg>
+                      <div>Attention <b>0.17 + 0.05 = 0.22</b></div>
+                      <div>Feed-forward <b>0.22 − 0.03 = 0.19</b></div>
+                    </div>
+                    <div class="token-sheet">
+                      <table>
+                        <caption>Layer 1’s results go to layer 2</caption>
+                        <thead><tr><th scope="col" aria-label="Token number"><span>Token </span>#</th><th scope="col">Text</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+                        <tbody>
+                          <tr><td>1</td><th scope="row">It’s</th><td>0.10</td><td>0.07</td><td>−0.03</td><td>0.04</td><td>0.08</td><td>0.16</td></tr>
+                          <tr><td>2</td><th scope="row">raining</th><td>0.23</td><td>−0.08</td><td>0.29</td><td>0.15</td><td>−0.11</td><td>−0.26</td></tr>
+                          <tr><td>3</td><th scope="row">.</th><td>−0.06</td><td>0.19</td><td>0.05</td><td>0.02</td><td>0.12</td><td>0.09</td></tr>
+                          <tr><td>4</td><th scope="row">Grab</th><td>−0.02</td><td>0.21</td><td>0.14</td><td>0.10</td><td>0.03</td><td>0.11</td></tr>
+                          <tr><td>5</td><th scope="row">an</th><td>0.19</td><td>0.06</td><td>−0.08</td><td>−0.05</td><td>0.07</td><td>0.34</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </figure>
+              <details>
+                <summary>Which parts of the design can vary?</summary>
+                <p>Before training, the designers choose how many layers to use, how many components to keep in each vector and how many different mixes each layer can calculate at once. The sample model learns to predict each token from the ones that came before it, a task called <strong>causal language modeling</strong>.</p>
+                <p>The sample model adds each adjustment back to the vector it started with. This is called a <strong>residual connection</strong>. A feed-forward network can expand a vector, apply a rule that keeps some results and suppresses others, then bring it back to the original width. The rule in this example that keeps positive numbers and replaces negative ones with zero is called <strong>ReLU</strong>. Another calculation, called normalization, can keep the numbers on a manageable scale.</p>
+                <p>The rows in the sample model’s position table are called learned positional embeddings. Other models use a technique called rotary position embeddings to keep track of word order.</p>
+                <p>Some large language models use context without attention. For example, <a href="https://arxiv.org/abs/2312.00752">Mamba</a> carries information from one token to the next in a set of numbers it updates as it reads.</p>
+              </details>
+
+              <section id="prediction" class="topic">
+                <h3 data-step>How good was the prediction?</h3>
+                <p>After three Transformer layers, the model uses the updated row for “Grab” to predict the fifth token and the row for “an” to predict the sixth. The six components in the row for “an” can now carry clues from all five tokens in “It’s raining. Grab an.”</p>
+                <p>The model turns those six numbers into a prediction with a separate <strong>output layer</strong>. In the sample model, this layer has a set of six weights for each token in the vocabulary.</p>
+                <p>For “umbrella,” the model multiplies the six components in the row for “an” by the six weights for “umbrella” and adds the results. That weighted sum is the score for “umbrella” as the next token. The model does the same calculation with the weights for “apple” and every other token in its vocabulary.</p>
+                <p>The model turns those scores into <strong>probabilities</strong> that add up to 100%. Early in training, “apple” leads at 12% and “umbrella” gets 3%. The remaining 85% is spread across many tokens, each less likely than “apple.”</p>
+                <p>“Grab an apple” would have worked nicely in the lunch story, but the rain story says “umbrella.” The model could put “umbrella” in second place with a 3% chance or a 49% chance. Checking only which word won would miss the difference.</p>
+                <p>The training program measures how far off the prediction was with a penalty called <strong>loss</strong>. The lower the probability the model assigns to the token that actually comes next, the higher the loss. A 3% chance for “umbrella” carries a much larger penalty than a 49% chance.</p>
+                <figure class="diagram" data-visual="score-step">
+                  <div class="stage">
+                    <h4 id="prediction-probabilities">What comes after “Grab an”?</h4>
+                    <p>Early in training, the model still favors “apple” even with “raining” in the story.</p>
+                    <div class="score-step">
+                      <div>It’s raining. Grab an …</div>
+                      <div class="odds">
+                        <div>apple <span>12%</span><i style="--amount: 12%"></i></div>
+                        <div class="chosen">umbrella <span>3%</span><i style="--amount: 3%"></i></div>
+                        <div>All others combined <span>85%</span><i style="--amount: 85%"></i></div>
+                      </div>
+                      <small>The story says “umbrella,” so the training program checks the 3% the model gave that token.</small>
+                    </div>
+                  </div>
+                </figure>
+                <details>
+                  <summary>How do scores become probabilities and loss?</summary>
+                  <p>The output layer’s scores are called <strong>logits</strong>. A function called <strong>softmax</strong> turns them into probabilities. It raises the number <i>e</i> (about 2.718) to the power of each score, then divides each result by the total. Here, a difference of about 1.39 between the two scores makes “apple” four times as likely as “umbrella,” 12% versus 3%.</p>
+                  <p>For the token that came next, the <strong>cross-entropy loss</strong> is the negative natural logarithm of its probability. At 3% the loss is about 3.51, while at 49% it would be about 0.71. A typical training run averages the losses across the positions it’s scoring.</p>
+                </details>
+              </section>
+            </div>
+            <figure class="diagram architecture">
+              <figcaption>Inside the Transformer during training</figcaption>
+              <div class="stages"></div>
+              <div class="step-controls">
+                <button type="button" disabled>← Back</button>
+                <span class="progress"></span>
+                <button type="button">Next →</button>
+              </div>
+            </figure>
+            <span class="announcement" role="status"></span>
           </div>
-          <p>Each square represents the work of the starting run. This rough comparison assumes similar models that use all their weights for each token. It leaves out details like the extra work of comparing tokens in a long passage.</p>
-        </form>
-        <p>The teams training some of the most capable models, often called <strong>frontier models</strong>, have to deal with all three at once. They divide the calculations among many specialized chips. The chips can work on different parts of a batch at the same time, but they still have to share results to make the next update together.</p>
-        <details>
-          <summary>How I estimated the work</summary>
-          <p>I used a rule of thumb from <a href="https://arxiv.org/pdf/2001.08361#page=7">Scaling Laws for Neural Language Models</a> (section 2.1). For this type of model, doubling the number of weights roughly doubles the calculations per token. Doubling the tokens per step and the steps as well takes the estimate to eight times the original work. How long it takes depends on the hardware and how efficiently it’s used.</p>
-          <p>Google’s Machine Learning Crash Course has more on <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">batches and weight updates</a> and <a href="https://developers.google.com/machine-learning/crash-course/llm/transformers">how language models use context</a>.</p>
-        </details>
+        </section>
+
+        <section id="update" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>How a prediction changes the model</h3>
+              <p>Earlier, layer 1 multiplied the first component of the temporary vector for “an” by a weight of 1.20. That gave us 0.17&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.204, one of the six results in the <a href="#layer-weights">weighted sum for “an.”</a> Would raising that weight a little have helped the model predict “umbrella”?</p>
+              <p>To find out, the training program starts with the loss for “umbrella” and works backward through the calculations that led to the prediction. It uses this process, called <strong>backpropagation</strong>, to estimate how much the loss would go up or down if it increased any one weight a little. Since layer 1 used the weight of 1.20 for all five tokens, the program accounts for all five uses.</p>
+              <p>The program uses that feedback to nudge some weights up and others down. Since large changes could undo useful patterns, a setting called the <strong>learning rate</strong> controls the size of the adjustment. One round of predicting, checking and updating is a <strong>training step</strong>. The table shows how one weight in each of the three Transformer layers changes during that step.</p>
+            </div>
+            <figure class="diagram network">
+              <figcaption>One weight from each Transformer layer</figcaption>
+              <div id="layers" aria-hidden="true"></div>
+              <table>
+                <thead><tr><th scope="col">Update</th><th scope="col">Layer 1</th><th scope="col">Layer 2</th><th scope="col">Layer 3</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Before</th><td>+1.20</td><td>−0.12</td><td>+0.04</td></tr>
+                  <tr><th scope="row">After</th><td>+1.21</td><td>−0.10</td><td>+0.03</td></tr>
+                </tbody>
+              </table>
+            </figure>
+            <div>
+              <p>In this example, a slightly higher weight would have reduced the loss for “umbrella,” so the program raises the weight from 1.20 to 1.21. With the same first component value of 0.17 for “an,” that component would now contribute 0.17&nbsp;×&nbsp;1.21&nbsp;=&nbsp;0.2057 to the weighted sum. The model keeps the new weight for the next passage.</p>
+              <p>How much did that help? The model has to make the prediction again using all the updated weights. In this example, “apple” still leads at 11%, but “umbrella” has gone from 3% to 7%. The loss went down even though the top choice stayed the same.</p>
+            </div>
+          </div>
+          <details>
+            <summary>Where do the weight changes come from?</summary>
+            <p>The <strong>gradient</strong> tells the program how quickly the loss changes as it varies a weight. In this example, backpropagation gives a gradient of −0.50 for the weight of 1.20 in layer 1. With a learning rate of 0.02, a simple training rule called gradient descent subtracts 0.02 × (−0.50) from the weight. Subtracting a negative number increases the weight by 0.01, from 1.20 to 1.21.</p>
+            <p>It’s easiest to see where a gradient comes from with a weight in the output layer, separate from the three in the table. The model uses a function called softmax to turn the next-token scores into probabilities. The training program uses a penalty called cross-entropy loss to measure how far off the prediction was. With that combination, the gradient for the score of the actual next token is its probability minus 1. For “umbrella,” that’s 0.03 − 1 = −0.97.</p>
+            <p>If a weight contributes to that score by multiplying an input of 0.5, its gradient here is −0.97 × 0.5 = −0.485. The negative sign means a small increase in the weight would reduce the loss. Backpropagation uses the chain rule from calculus to carry this information through earlier layers.</p>
+            <p>The rule that turns gradients into updates is called an <strong>optimizer</strong>. Using gradient descent with the same learning rate of 0.02 increases this output weight by 0.0097. Optimizers such as Adam also track recent gradients to adjust the size of each update.</p>
+            <p>The 7% in this example illustrates one possible result. It can’t be calculated from the change to a single weight. At 7%, the loss for “umbrella” drops from about 3.51 to 2.66. Other predictions can get worse even when the average loss goes down.</p>
+          </details>
+        </section>
+
+        <section id="scale" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>From one update to one million</h3>
+              <p>The update helped with the rain story, but it could hurt the lunch prediction if it made “umbrella” more likely every time the model saw “Grab an.” The training program usually checks predictions across a group of examples called a <strong>batch</strong> and combines the feedback before changing the weights.</p>
+              <p>With both stories in the batch, an adjustment that helps the model use “raining” and “lunchtime” can improve both predictions. Two more stories of the same length would bring the batch to four examples of seven tokens each, or 28 tokens per step.</p>
+            </div>
+            <figure class="data">
+              <figcaption>Four examples per training step</figcaption>
+              <table>
+                <thead><tr><th scope="col">Steps</th><th scope="col">Examples</th><th scope="col">Tokens</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>4</td><td>28</td></tr>
+                  <tr><th scope="row">100,000</th><td>400,000</td><td>2,800,000</td></tr>
+                  <tr><th scope="row">1,000,000</th><td>4,000,000</td><td>28,000,000</td></tr>
+                </tbody>
+              </table>
+            </figure>
+            <div>
+              <p>After 100,000 steps, the model has processed 400,000 examples, though it could reach that count by going through 200,000 different passages twice. By one million steps, those small batches add up to 28 million tokens, ten times as much text as the model processed in the first 100,000 steps.</p>
+            </div>
+          </div>
+          <details>
+            <summary>How do batches, steps and epochs fit together?</summary>
+            <p>One complete pass through a dataset is called an <strong>epoch</strong>. With four examples per batch, it takes 50,000 steps to work through 200,000 examples once. Going through the same set twice takes two epochs, or 100,000 steps.</p>
+            <p>When a batch spans several chips, each chip calculates how sensitive the loss is to each weight for its share of the text. The chips then combine their results. A program can also collect feedback from several smaller groups before updating the weights. Either way, each update counts as one step.</p>
+            <p>Counting tokens makes it easier to compare runs when passages vary in length or sources are mixed at different rates. The table counts the tokens the model takes in, which can differ from the number of predictions the program scores.</p>
+          </details>
+        </section>
+
+        <section id="parameters" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>What counts toward 30B?</h3>
+              <p>Each time the sample model reads the rain story, it processes another seven tokens. Training can change the value of every parameter in the model without adding a single new one.</p>
+              <p>The B in 30B stands for billion, so a 30B model has roughly 30 billion parameters. How many of those are in the embedding table?</p>
+              <p>One real example is Qwen3-30B-A3B. It has about 30.5 billion parameters, and its token embedding table has 151,936 rows with 2,048 numbers in each row. That works out to about 311 million parameters, or just 1% of the total.</p>
+              <p>The sample model has one feed-forward network in each layer. Qwen3-30B-A3B has 128 of them, called <strong>experts</strong>, in each of its 48 layers. Each expert has its own weights, and together they account for about 95% of the total.</p>
+            </div>
+            <figure class="data parameter-counts">
+              <figcaption>Where Qwen3-30B-A3B stores its parameters</figcaption>
+              <table>
+                <thead><tr><th scope="col">Part of the model</th><th scope="col">Parameters</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Token embeddings<small>Give each token its starting numbers</small></th><td>311 million</td></tr>
+                  <tr><th scope="row">Attention weights<small>Mix information from different tokens</small></th><td>906 million</td></tr>
+                  <tr><th scope="row">Routers<small>Choose which experts to use</small></th><td>12.6 million</td></tr>
+                  <tr><th scope="row">Feed-forward experts<small>Process the numbers at each position</small></th><td>29 billion</td></tr>
+                  <tr><th scope="row">Normalization weights<small>Adjust the scale of the numbers</small></th><td>211,000</td></tr>
+                  <tr><th scope="row">Output weights<small>Score the possible next tokens</small></th><td>311 million</td></tr>
+                </tbody>
+                <tfoot><tr><th scope="row">Total (rounded)</th><td>30.5 billion</td></tr></tfoot>
+              </table>
+            </figure>
+            <div>
+              <p>The input and output each account for 311 million parameters because this model keeps two separate sets of weights. Some models reuse the token embedding table to score the next token, in which case those weights count only once.</p>
+              <p>All 128 experts in each layer count toward the size of the model, but a <strong>router</strong> picks just eight to work on a given token. Across the whole model, Qwen reports about 3.3 billion <strong>active parameters</strong> per token.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="work" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>Why training gets expensive</h3>
+              <p>Two models can process the same amount of text and do very different amounts of work. The calculator uses a simpler design than Qwen’s, with one feed-forward network per layer. Every token goes through the same networks, so using twice as many weights per token roughly doubles the number of calculations.</p>
+              <p>The calculator starts with a model that uses one billion weights per token. With 100,000 tokens in each batch, it processes 10 billion tokens in 100,000 steps. Doubling both the batch size and the number of steps gives the model four times as much text. If the model also uses twice as many weights, training takes about eight times the work.</p>
+            </div>
+            <form id="compare" aria-label="Compare training runs" hidden>
+              <div class="settings">
+                <label>Weights used per token
+                  <select id="weights">
+                    <option value="1">1 billion</option>
+                    <option value="2">2 billion</option>
+                    <option value="10">10 billion</option>
+                  </select>
+                </label>
+                <label>Tokens per step
+                  <select id="tokens-per-step" name="tokens">
+                    <option value="1">100,000</option>
+                    <option value="2">200,000</option>
+                    <option value="10">1,000,000</option>
+                  </select>
+                </label>
+                <label>Training steps
+                  <select id="steps">
+                    <option value="1">100,000</option>
+                    <option value="2">200,000</option>
+                    <option value="10">1,000,000</option>
+                  </select>
+                </label>
+              </div>
+              <div class="comparison">
+                <output for="weights tokens-per-step steps" aria-live="polite"></output>
+                <button type="reset">Reset</button>
+              </div>
+            </form>
+            <div>
+              <p>All those calculations take time and electricity. Teams training some of the most capable models, often called <strong>frontier models</strong>, spread the work across specialized chips. Even when the chips work in parallel, they still have to share results before the next update.</p>
+            </div>
+          </div>
+          <details>
+            <summary>What does the estimate include?</summary>
+            <p>The calculator assumes a <strong>dense Transformer</strong>, which uses all its main weights for every token. For this model, the parameter count is roughly the number of weights. The calculator estimates the number of arithmetic operations in a training run using the formula <strong>6 × parameter count × tokens processed</strong>.</p>
+            <p>The factor of six covers making predictions (the forward pass) and tracing the loss back through the model (the more expensive backward pass). The calculator compares each run with the starting run and leaves out extra costs such as attention over very long passages. Time and cost also depend on the hardware and how efficiently it’s used.</p>
+          </details>
+        </section>
+
+        <section id="testing" class="topic">
+          <h3>Does it work on new text?</h3>
+          <p>Another 100,000 steps might help the model finish the rain story, but how well would it handle a sentence it’s never seen? To find out, teams set aside some writing before training starts.</p>
+          <p>One of those passages might say “The rain filled the bucket.” The program checks the probability the model gave “bucket” after “The rain filled the …” and calculates the loss the same way it did during training. This time the weights stay fixed.</p>
+          <p>“Gutter” would have made sense too, so one sentence is a pretty limited test. A drop in average loss across many unseen passages is better evidence that the model is learning patterns it can use elsewhere.</p>
+          <details>
+            <summary>How do teams decide when to stop training?</summary>
+            <p>Teams compare saved versions of the model, called checkpoints, on a collection of unseen passages called the <strong>validation set</strong>. If the loss keeps dropping on the training examples but levels off or rises on the validation set, the model may be <strong>overfitting</strong>. More practice on the same material may no longer help it predict new text.</p>
+            <p>Since those comparisons influence which checkpoint gets picked, teams keep a separate test set for a final estimate. They also check for overlap between the collections, including copies with small edits. If the same weather report appears on one hundred websites, setting aside one copy and training on the other 99 could give the model credit for remembering it.</p>
+          </details>
+        </section>
+
+        <section id="fine-tuning" class="topic">
+          <h3>From finishing a sentence to answering a question</h3>
+          <p>A model can do well on that test and still make a lousy assistant. In a list of questions about a trail, “How long is the trail?” might come right after “What should I take on my walk?” That’s a perfectly good prediction for a list, but it doesn’t help me decide what to take.</p>
+          <p>To teach the model how to reply, teams can train it on examples of conversations. A person might ask what to pack for lunch and an assistant might suggest a sandwich and an apple. The model uses the question to predict the first token of the reply. For each prediction after that, it can also use the part of the reply that came before it.</p>
+          <p>The training program checks those predictions against the assistant’s reply. During this extra training, called <strong>fine-tuning</strong>, the model gets practice giving someone a useful answer. Teams can also use feedback about which replies people prefer.</p>
+          <p>By the end of training, the <a href="#update">three weights in the training step example</a> have changed many more times. In the sample model, they end up at −0.21, +0.36 and +0.17. The team saves all the trained weights along with the model’s architecture and tokenizer so the model can answer new questions.</p>
+          <details>
+            <summary>How does the model know whose turn it is?</summary>
+            <p>In <strong>supervised fine-tuning</strong>, a chat template adds markers that identify who wrote each message. A common setup gives the model the user’s question as context while counting only the assistant’s tokens toward the loss. When the model sees the marker for the assistant’s turn in a new conversation, it’s had practice predicting what comes next.</p>
+            <p>In preference training, a team can give the model two replies to the same question along with feedback about which one people preferred. Since these stages can change the weights, teams evaluate the assistant again. A low loss on unseen text alone doesn’t establish whether the advice is accurate, safe or helpful.</p>
+          </details>
+        </section>
       </section>
+
+      <section class="chapter" id="inference" aria-labelledby="inference-heading">
+        <h2 id="inference-heading">Processing a prompt</h2>
+        <div class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <p>Training can teach a model the connection between rain and umbrellas, but it can’t tell the model whether it’s raining where I am right now. I include that detail in my <strong>prompt</strong>, the message I send to the chatbot. In this case, I type “It’s raining. What should I take on my walk?”</p>
+              <p>I could type that question in one chat app on my phone and a different one on my laptop. Both apps can send my message to the same <strong>model server</strong>, the software that runs the model and sends back a reply.</p>
+              <p>In this example, the server uses the model’s tokenizer to split my question into eleven tokens. Since “raining” still has ID 805, the model looks up the numbers it learned for that token in row 805.</p>
+              <p>Using the trained model to generate a reply is called <strong>inference</strong>. The same Transformer predicts what comes next, but this time there’s no answer to check against. Each prediction helps build the reply while the model’s <strong>weights</strong> stay fixed.</p>
+            </div>
+            <figure class="diagram prompt">
+              <figcaption>My question in eleven tokens</figcaption>
+              <div class="pieces">
+                <span>It’s<small>42</small></span> <span class="key">raining<small>805</small></span> <span>.<small>9</small></span> <span>What<small>26</small></span> <span>should<small>113</small></span> <span>I<small>7</small></span> <span>take<small>81</small></span> <span>on<small>51</small></span> <span>my<small>30</small></span> <span class="key">walk<small>677</small></span> <span>?<small>12</small></span>
+              </div>
+              <div class="fixed">Three of the trained weights</div>
+              <div class="vector"><span>−0.21</span> <span>+0.36</span> <span>+0.17</span></div>
+            </figure>
+            <div>
+              <p>On its own, “What should I take?” could be about packing for a trip or choosing a class, but “raining” and “walk” narrow it down. Those two clues are part of the model’s <strong>context</strong>, the text it has to work with when it makes a prediction.</p>
+              <p>The model looks up the embedding for each token and adds the numbers for its position. If I write out the vectors for my question on a sheet of paper, I’ve got eleven rows this time, still with six values per vector.</p>
+              <p>As the model passes those rows through its layers, attention lets “raining” and “walk” influence the prediction at the end of my question, just as “raining” could influence the prediction after “Grab an.”</p>
+            </div>
+          </div>
+          <details>
+            <summary>What happens before the first token of the reply appears?</summary>
+            <p>To run the model, the server needs its architecture and trained weights. It can generate a reply without knowing how those weights changed during training. Some servers store the weights at lower precision to save memory, which can affect the quality of the reply. This example uses the values as the team saved them.</p>
+            <p>The chat app can send instructions and earlier messages along with my question. The server uses a <strong>chat template</strong> to mark who wrote each message and whose turn it is to reply, just as the training program did when the model practiced answering questions. The diagram shows only the eleven tokens in my question. The highlights on “raining” and “walk” mark clues. They don’t measure how much attention either token gets.</p>
+            <p>Once the tokenizer turns the conversation into IDs, the server passes them to the <strong>runtime</strong>, the software that performs the model’s calculations. A chat app that runs the model directly on my laptop can use the tokenizer and runtime there without sending my messages to a separate server.</p>
+            <p>During the first pass over the input, called <strong>prefill</strong>, the model processes many positions in parallel within each layer. The final position supplies the scores for the first token of the reply. Longer prompts can take more time to process, and the <strong>context window</strong> limits how many tokens the model can use at once.</p>
+          </details>
+        </div>
+
+        <section id="choice" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>Choosing the first token</h3>
+              <p>“Take” and “Bring” would both make sense at the start of a reply. The model scores each token in its vocabulary and turns those scores into probabilities, just as it did for “apple” and “umbrella” during training. It gives “Take” a 60% chance of coming first, “Bring” 25% and all the other possibilities a combined 15%.</p>
+            </div>
+            <figure class="diagram odds">
+              <figcaption>How might the reply start?</figcaption>
+              <div class="chosen"><span>Take</span> 60%<i style="--amount: 60%"></i></div>
+              <div><span>Bring</span> 25%<i style="--amount: 25%"></i></div>
+              <div><span>All others combined</span> 15%<i style="--amount: 15%"></i></div>
+            </figure>
+            <div>
+              <p>Those percentages describe how likely each token is to come next, so they say nothing about the chance of rain or the quality of the advice. The server can use those probabilities to draw a token at random. If I ask the same question twice, one reply could start with “Take” and the other with “Bring.”</p>
+              <p>In this example, the server picks the most likely token each time, so the reply starts with “Take.”</p>
+            </div>
+          </div>
+          <details>
+            <summary>How do temperature and sampling change the answer?</summary>
+            <p>Choosing the token with the highest score each time is called <strong>greedy decoding</strong>, while drawing a token according to its probability is called <strong>sampling</strong>. With the probabilities shown here, a sampler would pick “Bring” about a quarter of the time over many draws.</p>
+            <p>To adjust the odds, the server can divide the raw scores by a setting called <strong>temperature</strong> before converting them to probabilities. A lower positive temperature favors the strongest candidates. Some samplers also use <strong>top-p</strong>, which starts with the most likely tokens and keeps just enough of them to reach a chosen share of the total probability.</p>
+          </details>
+        </section>
+
+        <section id="reply" class="topic illustrated">
+          <div class="explanation">
+            <div>
+              <h3>Building the reply</h3>
+              <p>Once the server adds “Take” to the context, the model has both my question and the start of its own answer. It uses the same layers and weights to predict what comes after “Take,” giving “an” the best chance at 53%.</p>
+              <p>The server adds “an,” bringing the reply to “Take an.” The model is predicting what comes after “an” again, just as it did in the training story. This time the context includes my whole question about walking in the rain. With those clues, the model gives “umbrella” an 84% chance of coming next. If the server had chosen “a” instead of “an,” the next word might have been “raincoat.”</p>
+            </div>
+            <figure class="data reply">
+              <figcaption>How the reply grows, one token at a time</figcaption>
+              <table>
+                <thead><tr><th scope="col">Reply so far</th><th scope="col">Next token</th><th scope="col">Chance</th></tr></thead>
+                <tbody>
+                  <tr><td>Empty</td><td>Take</td><td>60%</td></tr>
+                  <tr><td>Take</td><td>an</td><td>53%</td></tr>
+                  <tr><td>Take an</td><td>umbrella</td><td>84%</td></tr>
+                  <tr><td>Take an umbrella</td><td>.</td><td>72%</td></tr>
+                  <tr><td>Take an umbrella.</td><td>End of reply</td><td>90%</td></tr>
+                </tbody>
+              </table>
+            </figure>
+            <div>
+              <p>The model makes a fresh prediction for each row, even the one with the period. “Take an umbrella” could continue with “and a jacket,” but here the period wins. The model could still start another sentence, so the server checks the next prediction and gets a token that signals the end of the reply.</p>
+              <p>The server uses the tokenizer to turn the four IDs before that signal back into text and sends it to the chat app. On my screen, I see <strong>“Take an umbrella.”</strong></p>
+            </div>
+          </div>
+          <details>
+            <summary>Does the model reread the whole question each time?</summary>
+            <p>The model can reuse much of the work it did on the question. In each layer, it saves two sets of numbers for each earlier token. Attention uses the <strong>key</strong> to work out that token’s share of the mix and the <strong>value</strong> to supply the information to mix. Together, those saved keys and values make up the <strong>key-value cache</strong>.</p>
+            <p>When the server adds “Take,” the model calculates a new vector called a <strong>query</strong> that describes what to look for. Attention compares it with the saved keys and the key for “Take.” The model also saves the key and value for “Take” so it can reuse them on the next pass.</p>
+          </details>
+          <details>
+            <summary>How likely is the reply to start with “Take an umbrella”?</summary>
+            <p>During <strong>decoding</strong>, the process of choosing tokens to build a reply, each new prediction depends on the choices so far. The 84% for “umbrella” applies only once the reply already says “Take an.”</p>
+            <p>If the server draws each token according to its probability, a method called <strong>sampling</strong>, the chance of drawing those first three tokens in order is about 27% (0.60 × 0.53 × 0.84). With <strong>greedy decoding</strong>, the server always picks the most likely token, so the same scores produce the same choices every time.</p>
+          </details>
+          <details>
+            <summary>How does the reply get back to the app?</summary>
+            <p>The server can send the reply to the app a little at a time as the model generates it. A token can represent just part of a character, so the server may need several tokens before it has any text to send. The pace at which words appear on the screen can differ from the rate at which the model generates tokens.</p>
+            <p>The tokenizer reserves special IDs for boundaries such as the end of a turn. The last row of the table labels one of those tokens “End of reply.” The server can also stop when it encounters a specific sequence or reaches a length limit, even in the middle of a sentence.</p>
+          </details>
+        </section>
+
+        <section id="context" class="topic">
+          <h3>What if it’s sunny instead?</h3>
+          <p>If I ask “What if it’s sunny instead?” in the same chat, I might get a suggestion to bring sunglasses even though I didn’t mention a walk this time. The app can include my earlier question and the umbrella reply, so the model still has the walk in its context.</p>
+          <p>If I start a fresh chat with just “What if it’s sunny instead?” I’ve left out what the weather was like and what I’m planning to do outside.</p>
+          <p>If I ask how much rain my garden needs, I might get advice about watering the tomatoes. The model uses the same weights for that question as it did for my walk, but the context changes which answer makes sense. An umbrella is a good suggestion for my walk and a lousy one for my garden.</p>
+          <details>
+            <summary>What carries over to another chat?</summary>
+            <p>A chat app can send earlier messages with the next request, and the server may be able to reuse some of the work it did processing them. Some apps can also retrieve saved details from another chat and add them to the prompt. Either way, the model has more information to work with, and its weights can stay the same.</p>
+          </details>
+        </section>
+      </section>
+
+      <aside class="sources" aria-label="About this example">
+        <details>
+          <summary>Sources and assumptions</summary>
+          <p>Table 3 in Meta’s <a href="https://arxiv.org/html/2407.21783v3">The Llama 3 Herd of Models</a> lists the number of values per token under “Model Dimension.” The 8B and 70B labels refer to the approximate number of parameters in each model, in billions.</p>
+          <p>OpenAI’s <a href="https://github.com/openai/gpt-2/blob/master/src/model.py#L736-L782">GPT-2 implementation</a> shows how a model can learn separate token and position tables, add the two rows and reuse the token table to score possible next tokens. The sample model’s numbers are illustrative. The worked example follows the first vector component of the vector for “an” through a single attention mix and one calculation in the feed-forward network. To keep the arithmetic short, the example uses the mix directly as the adjustment and leaves out normalization, a step that controls the scale of the numbers.</p>
+          <p>Meta’s <a href="https://huggingface.co/facebook/opt-350m/blob/main/config.json">OPT-350M configuration</a> lists the two vector sizes. The <a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/opt/modeling_opt.py#L805-L809">Hugging Face implementation of OPT</a> shows where the model converts the token vector before adding the position vector. PyTorch explains <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html">how the number of inputs and outputs determines the size of the weight matrix</a>.</p>
+          <p>The Hugging Face course covers <a href="https://huggingface.co/learn/llm-course/chapter1/6">why decoder-only Transformers are common for text generation</a>. Its documentation explains <a href="https://huggingface.co/docs/transformers/en/model_doc/gpt2">how the number of positions limits the length of a sequence in GPT-2</a> and <a href="https://huggingface.co/docs/transformers/main/pad_truncation">how software can shorten a long input</a>. The examples with 1,000 and 2,000 positions illustrate two possible training setups.</p>
+          <p>Qwen lists the <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B">total and active parameter counts for Qwen3-30B-A3B</a>. The breakdown uses the dimensions in its <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/main/config.json">configuration</a> and the shapes of the weights in the <a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3_moe/modeling_qwen3_moe.py">Transformers implementation</a>. Each row is rounded separately. Qwen uses rotary position embeddings, so it has no learned position table to count.</p>
+          <p>The teams behind <a href="https://arxiv.org/abs/2107.03374">the original Codex model</a> and <a href="https://academic.oup.com/bib/article/23/6/bbac409/6713511">BioGPT</a> describe how they chose their training text. The <a href="https://aclanthology.org/D19-1259/">PubMedQA paper</a> explains how researchers used abstracts to test whether a model could answer questions about a study.</p>
+          <p>The calculator uses a rule of thumb from <a href="https://arxiv.org/pdf/2001.08361#page=7">Scaling Laws for Neural Language Models</a> (section 2.1). For this type of model, doubling the number of weights roughly doubles the calculations per token. Doubling the tokens per step and the number of steps as well brings the estimate to eight times the original work. How long that takes depends on the hardware and how efficiently it’s used.</p>
+          <p>OpenAI explains <a href="https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens">how spaces and capitalization affect tokens</a>. The Hugging Face course shows <a href="https://huggingface.co/learn/llm-course/en/chapter6/5">how a tokenizer builds a vocabulary</a> and <a href="https://huggingface.co/learn/llm-course/en/chapter7/6">how to select training examples for a Python coding tool</a>. The PyTorch documentation includes <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html">examples of embedding table lookups</a>.</p>
+          <p>Google’s Machine Learning Crash Course has more on <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">batches and weight updates</a> and <a href="https://developers.google.com/machine-learning/crash-course/llm/transformers">how language models use context</a>. These references cover the <a href="https://arxiv.org/pdf/1706.03762#page=3">original Transformer architecture</a>, <a href="https://d2l.ai/chapter_recurrent-neural-networks/language-model.html">how to score a prediction</a> and <a href="https://huggingface.co/docs/transformers/en/cache_explanation">how a model reuses earlier calculations</a>.</p>
+          <p>The <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server documentation</a> shows how a chat app can send messages to a model server. Hugging Face shows <a href="https://huggingface.co/docs/transformers/en/chat_templating">how to format and tokenize a conversation</a> when running a model directly.</p>
+        </details>
+        <a class="article-return" href="#top">Back to the start ↑</a>
+      </aside>
     </main>
     <footer>
       <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
       <p>© <span id="year"></span> Michael W. Danko</p>
     </footer>
+    <template id="copy-heading-link">
+      <button class="heading-link" type="button" title="Copy link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.72-1.72"/>
+          <path d="m5 12 4.5 4.5L19 7"/>
+        </svg>
+      </button>
+    </template>
+    <span id="copy-status" class="announcement" role="status"></span>
     <script src="script.js"></script>
-    <script src="language-model.js"></script>
+    <script src="language-model.js?v=17"></script>
   </body>
 </html>
