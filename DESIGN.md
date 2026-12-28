@@ -1,281 +1,174 @@
 ---
 version: alpha
 name: Michael W. Danko Personal Site
-description: Soft blue, approachable product-site design for clear thinking, practical building, and calm technical storytelling.
+description: Michael W. Danko’s MWD. wordmark, Danko Digital typeface, and guidance for designing the site in light and dark appearances.
 colors:
-  primary: "#142033"
-  background: "#F5F5F6"
-  background-deep: "#E3EDFF"
-  paper: "#F8FBFF"
-  surface: "#FFFFFF"
-  surface-alpha: "#FFFFFF"
-  surface-soft: "#E2EDFF"
-  surface-card: "#F6FBFF"
-  text: "#142033"
-  text-strong: "#091B34"
-  text-muted: "#4C6077"
-  text-body: "#33445A"
-  border: "#C9D8EF"
-  border-card: "#B8CDF4"
-  brand: "#286DB4"
-  brand-dark: "#1F5C99"
-  brand-hover: "#1F5C99"
-  accent: "#55C4FA"
-  pop: "#214EDA"
-  inverse: "#F5F5F6"
-  code-background: "#091B34"
+  ink: "#142033"
+  period-blue: "#286DB4"
+  cobalt: "#214EDA"
+  sky: "#55C4FA"
+  pearl: "#F5F5F6"
+  navy: "#091B34"
+  white: "#FFFFFF"
+  surface-dark: "#102B4B"
+  secondary-text-light: "#4C6077"
+  secondary-text-dark: "#B3C9DF"
+  article-text-light: "#33445A"
+  article-text-dark: "#D7E5F4"
 typography:
-  display-xl:
+  home-title:
     fontFamily: Danko Digital
-    fontSize: 4.25rem
+    fontSize: 4.05rem
     fontWeight: 400
     lineHeight: 1.08
-    letterSpacing: "-0.02em"
-  display-lg:
+    letterSpacing: "-0.024em"
+  work-heading:
     fontFamily: Danko Digital
-    fontSize: 2.4rem
+    fontSize: 4.1rem
     fontWeight: 400
-    lineHeight: 1.08
-    letterSpacing: "-0.01em"
-  heading-md:
-    fontFamily: Arial
-    fontSize: 1.02rem
-    fontWeight: 700
-    lineHeight: 1.3
-  body-lg:
-    fontFamily: Arial
-    fontSize: 1.24rem
-    fontWeight: 400
-    lineHeight: 1.6
-  body-md:
+    lineHeight: 1.06
+    letterSpacing: "-0.024em"
+  article-body:
     fontFamily: Arial
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.6
-  body-sm:
+  article-button:
     fontFamily: Arial
-    fontSize: 0.92rem
-    fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: Arial
-    fontSize: 0.76rem
+    fontSize: 0.72rem
     fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.14em"
-  button:
-    fontFamily: Arial
-    fontSize: 0.94rem
-    fontWeight: 700
-    lineHeight: 1.2
+    letterSpacing: "0.06em"
   mono:
-    fontFamily: SFMono-Regular
-    fontSize: 0.88rem
+    fontFamily: ui-monospace
+    fontSize: 0.82rem
     fontWeight: 400
     lineHeight: 1.65
 rounded:
-  sm: 12px
-  md: 14px
-  lg: 16px
-  xl: 18px
-  panel: 24px
-  hero: 26px
+  project-card: 0px
+  article-panel: 2px
+  brand-control: 4px
   pill: 999px
 spacing:
-  xs: 0.35rem
-  sm: 0.6rem
-  md: 0.9rem
-  lg: 1.2rem
-  xl: 1.4rem
-  2xl: 2.2rem
-  3xl: 2.8rem
-  page-x: 2.2rem
-  page-y: 3.7rem
+  project-gap: 1.5rem
+  article-paragraph: 1.15rem
+  article-section: 4.2rem
 components:
-  page-background:
-    backgroundColor: "{colors.background}"
-    textColor: "{colors.primary}"
-  hero-panel:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.hero}"
-    padding: 2.8rem
-  section-panel:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.panel}"
-    padding: 2.2rem
-  feature-card:
-    backgroundColor: "{colors.surface-card}"
-    textColor: "{colors.text-body}"
-    rounded: "{rounded.lg}"
-    padding: 1rem
-  callout:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.text-body}"
-    rounded: "{rounded.lg}"
-    padding: 1rem
-  button-primary:
-    backgroundColor: "{colors.brand}"
-    textColor: "{colors.surface}"
-    typography: "{typography.button}"
+  page-light:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.ink}"
+  page-dark:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.pearl}"
+  link-light:
+    textColor: "{colors.period-blue}"
+  link-dark:
+    textColor: "{colors.sky}"
+  project-card-light:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.project-card}"
+  project-card-dark:
+    backgroundColor: "{colors.surface-dark}"
+    textColor: "{colors.pearl}"
+    rounded: "{rounded.project-card}"
+  article-button-primary:
+    backgroundColor: "{colors.period-blue}"
+    textColor: "{colors.white}"
+    typography: "{typography.article-button}"
     rounded: "{rounded.pill}"
-    padding: 0.62rem
-  button-primary-hover:
-    backgroundColor: "{colors.brand-hover}"
-    textColor: "{colors.surface}"
-    typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    padding: 0.62rem
-  button-secondary:
-    backgroundColor: "{colors.surface-soft}"
-    textColor: "{colors.brand-dark}"
-    typography: "{typography.button}"
-    rounded: "{rounded.pill}"
-    padding: 0.62rem
   code-block:
-    backgroundColor: "{colors.code-background}"
-    textColor: "{colors.inverse}"
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.pearl}"
     typography: "{typography.mono}"
-    rounded: "{rounded.md}"
-    padding: 1.05rem
+    rounded: "{rounded.article-panel}"
 ---
 
-## Overview
+# Michael W. Danko’s personal site
 
-The [Danko Digital project](brand/index.html) brings the colors, lettering and artwork together. Its card is the only homepage link to the project. The [print version](output/pdf/mwd.pdf) fits on one sheet. Use [identity.css](brand/identity.css) for the shared fonts and six core colors. The additional surface and component tokens above are for layouts and related products such as the Hermes dashboard.
+The blue period in the MWD. wordmark gives the site its link color on light backgrounds. Michael adapted Manrope to create Danko Digital, carrying the curves of the M and W into the rest of the alphabet.
 
-Agents can find the [plain Markdown version](brand/index.html.md) through [llms.txt](llms.txt) or the page’s alternate link. Keep the Markdown in sync with the page when colors, fonts or artwork change. Include both text files in [the ZIP](output/MWD.zip).
+The [brand page](brand/index.html) and [its Markdown companion](brand/index.html.md) are the source of truth for the identity. This guide explains how to use it on the site. See the [brand maintenance guide](docs/pages/brand.md) for the downloads, artwork and print version.
 
 ## Wordmark and artwork
 
-Use the [MWD. SVG](images/mwd-wordmark.svg) at its original proportions. Keep the curved period next to the D.
+Use the [MWD. wordmark](images/mwd-wordmark.svg) at its original 375 × 100 proportions. Keep the curved period next to the D. Choose the colors for the background directly behind the mark, even when it differs from the rest of the page.
 
-- The [profile banner](images/mwd-profile-banner.png) leaves the lower left clear of lettering for a profile photo.
-- The [link preview](images/mwd-link-preview.png) centers the reversed mark and name so they stay visible in a square crop. Use its absolute URL for Open Graph and Twitter cards.
+- On light backgrounds, use Ink for the initials and Period Blue for the period.
+- On Navy, use Pearl for the initials and Sky for the period.
 
-The mesh comes from Local Models. The peaks are decorative and don’t represent research results. [The renderer](brand/source/artwork.cjs) draws both PNGs from the SVG, display font and landscape coordinates using Node and Playwright’s Chromium.
+The mesh is a flowing, three-dimensional wireframe landscape. Use fine blue lines, subtle gradients and occasional highlighted points. Let the mesh recede behind the lettering and leave open space around the mark. The peaks are decorative. Avoid labels, scales or other details that suggest they represent data.
+
+The [profile banner](images/mwd-profile-banner.png) is 1584 × 396 pixels. The wordmark sits on the right so a profile photo can overlap the lower left.
+
+The [link preview](images/mwd-link-preview.png) is 1200 × 630 pixels. Center the wordmark and Michael W. Danko’s name above the mesh on Navy so both stay visible in a square crop. Use `https://michaelwdanko.com/images/mwd-link-preview.png` for Open Graph and Twitter cards.
 
 ## Colors
 
-Use Ink and Period Blue from the original wordmark on light backgrounds. Cobalt comes from the Local Models mesh. Pearl, Navy and Sky come from Cove Mail.
+These six colors stay the same across appearances. The CSS names below identify the existing variables in [identity.css](brand/identity.css).
 
-| Color | Hex | Use |
+| Color | Hex | CSS variable | Use |
+| --- | --- | --- | --- |
+| Ink | `#142033` | `--mwd-ink` | Text and initials on light backgrounds |
+| Period Blue | `#286DB4` | `--mwd-blue` | Period on light backgrounds, links and primary buttons |
+| Cobalt | `#214EDA` | `--mwd-mesh` | Mesh lines and points |
+| Sky | `#55C4FA` | `--mwd-sky` | Period, links and small details on Navy |
+| Pearl | `#F5F5F6` | `--mwd-pearl` | Light page background and initials on Navy |
+| Navy | `#091B34` | `--mwd-navy` | Dark backgrounds and code panels |
+
+## Light and dark appearances
+
+Every new page must follow the visitor’s system appearance automatically, including changes while the page is open. Declare `color-scheme: light dark` for native controls and use `@media (prefers-color-scheme: dark)` to switch shared color variables. Keep the same layout and reading order in both appearances.
+
+Name each interface color for its job. For example, use a variable like `--link-color` to switch links from Period Blue to Sky without changing the fill of a primary button.
+
+| Role | Light | Dark |
 | --- | --- | --- |
-| Ink | `#142033` | Text and initials |
-| Period Blue | `#286DB4` | Period, links and primary actions |
-| Cobalt | `#214EDA` | Mesh lines and points |
-| Sky | `#55C4FA` | Period and other highlights on Navy |
-| Pearl | `#F5F5F6` | Page background and reversed lettering |
-| Navy | `#091B34` | Dark artwork and code panels |
+| Page background | Pearl | Navy |
+| Primary text | Ink | Pearl |
+| Links and keyboard focus | Period Blue | Sky |
+| Card surface | White `#FFFFFF` | `#102B4B` |
+| Secondary text | `#4C6077` | `#B3C9DF` |
+| Article body text | `#33445A` | `#D7E5F4` |
+
+The additional surface and text colors support readability on the site. Keep photographs, product artwork and brand swatches in their original colors. Adapt the surrounding surface when an image needs more separation.
 
 ## Typography
 
-Use Arial for paragraphs, smaller headings, navigation and buttons. Fall back to Helvetica and the system sans serif. Keep a system monospace face for code, technical labels and metadata.
+Use Danko Digital Normal (400) for page titles and a few large headings. On the homepage, those include the work section heading and the Danko Digital card title.
 
-Use Danko Digital Normal (400) for page titles, the homepage work heading and the Danko Digital card. The font samples show only Light (300), Normal (400) and Heavy (800).
+Use `Arial, Helvetica, system-ui, sans-serif` for paragraphs, navigation, buttons and smaller headings. Use system monospace for code. Short technical labels and metadata can also use monospace when it helps distinguish them from the surrounding text.
 
-[The font download](fonts/danko-digital.zip) includes seven weights and a variable version covering 200–800. It includes desktop TTFs, web WOFF2s, standalone CSS, [setup instructions](fonts/README.txt) and the [SIL Open Font License](fonts/OFL.txt). The [build script](brand/source/build_type.py) adapts Manrope with custom lettering drawn from the wordmark. Only the three site weights are saved outside the ZIP.
+The brand page demonstrates Light (300), Normal (400) and Heavy (800). The [font download](fonts/danko-digital.zip) includes seven weights from 200 to 800, a variable version, desktop TTFs, web WOFF2s, CSS and [setup instructions](fonts/README.txt). Keep the [SIL Open Font License](fonts/OFL.txt) with the fonts when sharing them.
 
-For long-form pages, keep body copy around 860px maximum width. For dashboards, use the same type language but allow denser secondary text in cards, tables, and logs.
+## Page layouts
 
-## Layout
+Use spacing and type to show how ideas fit together. A thin divider can separate sections. Skip decorative rules beside headings and numbers that serve no purpose. Keep copy direct and give each section enough room to read comfortably.
 
-The site uses a modular card layout on a soft blue ambient page background.
+These examples come from the [site styles](styles.css) and [brand page styles](brand/guide.css). The homepage heading sizes in the frontmatter are desktop maximums. Scale them down as the viewport narrows.
 
-Core layout rules:
+| Page | Layout |
+| --- | --- |
+| [Homepage](index.html) | Center the page within 1380px. Keep the introduction and main sections open. Arrange square-cornered project cards in two columns, then stack them on narrow screens. |
+| Articles | Keep prose within 900px. Give wider tables and diagrams their own space. Article panels, workflow cards, callouts and code blocks use 2px corners. |
+| [Brand page](brand/index.html) | Center a sheet up to 1080px wide. In light mode, use white on `#E9EEF4`. Separate sections with fine lines. The type tester and download button use 4px corners. |
 
-- Use a centered page container with generous side margins.
-- Keep major sections as large rounded panels.
-- Use nested cards for groups of related ideas, projects, or dashboard widgets.
-- Prefer grid layouts for related cards, then stack them on smaller screens.
-- Keep content airy by default. Do not crowd panels just to fit more information above the fold.
-- Use horizontal scrolling for dense technical tables on mobile instead of forcing awkward stacked cards.
+The homepage and articles use subtle blue gradients for depth. A fine border and a soft shadow can lift a card off the page. Keep the brand page simple so the swatches and type samples are easy to compare.
 
-Recommended dashboard adaptation:
+## Project cards
 
-- Treat the dashboard as a set of calm operational panels.
-- Use a top-level overview row for active agent status, model/provider, running jobs, and recent outcomes.
-- Use nested cards for cron jobs, skills, memory, tool activity, and logs.
-- Preserve generous internal padding, but use compact typography inside dense operational components.
-- Let status colors supplement the blue system. Blue remains the brand/action color, not the only state color.
+Cards that link to products such as Tether, Cove Mail, TurfNote and Keystone can use each product’s own colors in the preview area. The background, logo, illustration or sample interface can reflect the product people will see when they follow the link.
 
-## Elevation & Depth
+Keep the surrounding cards consistent across the grid. Use the same frame, preview height, spacing, typography and link or button styles at each screen size. The card surface, border, copy and focus indicator follow the site’s light or dark appearance.
 
-Depth should be soft and cool-toned.
+Give each card a clear title and a concrete reason to follow the link. Give distinct destinations their own actions.
 
-Primary elevation uses blue-tinted shadows such as `0 20px 44px rgba(27, 64, 129, 0.12)`. Smaller cards use lighter shadows such as `0 10px 22px rgba(37, 79, 150, 0.08)`.
+## Shared components
 
-Use elevation to separate important surfaces from the ambient background. Do not create heavy drop shadows, harsh dark overlays, or stacked material layers. Borders carry more of the structure than shadows do.
+- **Primary buttons** use solid Period Blue with white text. Reserve the strongest treatment for the main action in a group. Homepage and article buttons use pill shapes. A text link or lightly tinted button works for a secondary action.
+- **Callouts** use a subtle tint and a blue left border to draw attention to one idea. Avoid repeating the surrounding paragraph.
+- **Code blocks** use Pearl monospace text on Navy. On a Navy page, use a visible border to distinguish the block from the page.
+- **Tables and diagrams** need a short introduction and clear labels. Keep dense tables horizontally scrollable within their container on small screens. Use labels or shapes alongside color to convey meaning.
 
-Ambient depth comes from three elements:
+## Check a page
 
-1. A radial blue-white page background.
-2. A subtle 42px technical grid texture with very low opacity.
-3. Soft blurred blue orbs at the page edges.
-
-For Hermes, the grid texture is especially useful. It can make the dashboard feel technical and system-oriented while still matching the personal site.
-
-## Shapes
-
-The shape language is rounded and friendly, but not bubbly.
-
-- Hero panels: 26px radius.
-- Standard panels: 24px radius.
-- Profile cards and workflow cards: 18px radius.
-- Project cards and callouts: 16px radius.
-- Smaller cards and code blocks: 12px to 14px radius.
-- Buttons and pills: fully rounded with 999px radius.
-
-Use consistent rounded geometry across cards, buttons, images, badges, panels, and dashboard widgets. Avoid sharp enterprise rectangles unless displaying dense data where compactness matters.
-
-## Components
-
-`hero-panel` is the most expressive container. It uses a pale paper surface, cool border, large radius, and soft shadow. Use it for page introductions, overview states, or a Hermes dashboard command-center header.
-
-`section-panel` is the default major content container. Use it for homepage sections, article panels, dashboard sections, settings groups, and high-level modules.
-
-`feature-card` is for nested content: project cards, workflow steps, dashboard widgets, job summaries, skill cards, and status cards. Cards should include a short heading and useful explanatory text. They should not become dense walls of copy.
-
-`callout` is a pale highlighted block with a strong blue left border in CSS. Use it when one idea should anchor a section. Do not use callouts for repeated summaries.
-
-`button-primary` is reserved for the strongest action in a local area. It uses a cobalt-to-navy blue treatment with white text and soft elevation.
-
-`button-secondary` is a low-emphasis action. It uses a pale blue fill and blue text. Use this for secondary navigation, optional actions, and dashboard filters.
-
-`code-block` uses a dark navy surface with pale text. For Hermes, this treatment should extend to logs, prompt examples, terminal snippets, and tool-call previews.
-
-Dashboard-specific components should inherit this language:
-
-- **Agent status card:** feature-card surface with an uppercase status label, bold title, and concise details.
-- **Cron job card:** feature-card surface with next run, last outcome, and a small status badge.
-- **Tool activity row:** compact cards or pills with blue outlines and muted text.
-- **Log panel:** code-block surface for raw logs, or a white panel with dark navy monospace rows for mixed operational readability.
-- **Approval drawer:** section-panel surface with primary and secondary pill buttons.
-- **Skill card:** feature-card surface with label, short description, and category pill.
-
-## Do's and Don'ts
-
-Do:
-
-- Use Pearl with a gentle blue tint around the edges.
-- Use navy text instead of black.
-- Use Danko Digital sparingly. Keep everyday text in Arial.
-- Keep copy short, direct, and human.
-- Use uppercase tracked labels for structure and metadata.
-- Use rounded white panels with blue-gray borders.
-- Use soft blue gradients and shadows only when they support clarity.
-- Give cards enough breathing room.
-- Use the dark navy code-block treatment for technical snippets and logs.
-- Let the Hermes dashboard feel operational while staying calm and approachable.
-
-Don't:
-
-- Turn the theme into a dark terminal UI.
-- Use harsh black, flat gray enterprise surfaces, or generic admin-dashboard chrome.
-- Overuse glow, glass, neon, or heavy gradients.
-- Make every component blue; blue should guide attention and action.
-- Crowd dashboards with dense tables when a summarized card or timeline would communicate better.
-- Use corporate or AI-generated marketing language.
-- Add decorative icons or charts unless they clarify the actual work.
-- Mix unrelated accent colors into the core brand palette.
+Review new and revised pages at phone and desktop widths in both appearances. Switch the system appearance while the page is open. Check the wordmark, navigation, body text, links, buttons, native controls, tables, diagrams and code samples against their actual backgrounds. Tab through the page and check focus, hover and selected states. Confirm that motion respects the visitor’s reduced motion preference.
