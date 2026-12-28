@@ -1,47 +1,36 @@
 # AGENTS.md
 
-Guidance for AI agents working in the Personal Site repo.
+This is Michael’s personal website. Write in his voice and keep the site easy to read.
 
-## Purpose
-This repo is for Michael's personal website. Keep changes readable, polished, and easy for a normal person to understand without sounding corporate, academic, or AI-generated.
+## Find the right page
+
+Read only the guide for the page you’re working on. If a change spans pages, read the guides for the affected pages. A homepage card and the article it links to can be edited independently.
+
+| Page or files | Guidance |
+| --- | --- |
+| `index.html` and project cards | [Homepage](docs/pages/homepage.md) |
+| `language-model.html`, `language-model.css`, `language-model.js` | [How a language model works](docs/pages/language-model.md) |
+| `llm-benchmarking.html` | [Can local AI do real work?](docs/pages/llm-benchmarking.md) |
+| `po-workflow.html` | [How I use AI as a product owner](docs/pages/po-workflow.md) |
+| `team-leader-approach.html` | [From orchestrator to team leader](docs/pages/team-leader-approach.md) |
+| `brand/index.html`, `brand/index.html.md`, fonts and artwork | [Danko Digital and the brand page](docs/pages/brand.md) |
+
+For layout and shared components, consult [DESIGN.md](DESIGN.md). For brand decisions, the [current brand page](brand/index.html) and [its Markdown companion](brand/index.html.md) take precedence over older guidance in `DESIGN.md`.
+
+Keep page-specific decisions in the matching guide. When a new page gets its own guide, link it here.
 
 ## Copy and tone
-- Keep copy conversational, clear, and easy to read.
-- Prefer plain English over jargon.
-- Write like a thoughtful human explaining something, not like a report generator.
-- Sound like a smart person with a point of view, not like a neutral content machine.
-- Avoid phrases that sound inflated, overly polished, or abstract.
-- Avoid generic AI-writing habits like repeating the same structure too often, overstating conclusions, or stacking too many qualifiers.
-- Prefer shorter sentences when possible.
-- Vary sentence rhythm so sections do not sound templated.
-- Use concrete wording over vague language like "meaningful", "robust", or "substantial" unless those words are truly the best fit.
-- Use words like "that" intentionally. Do not lean on lazy constructions like "That is where...", "That matters because...", or "That means..." when stronger wording is available.
-- Avoid filler transitions and vague summary sentences that restate the previous line without adding meaning.
-- Do not repeat the same idea in slightly different words just to make a section longer.
-- Prefer direct wording over reader-handling phrases like "for a reader" or other framing that sounds artificial.
-- Keep the writing natural and conversational, but not casual in a sloppy way.
-- When making an argument, state it clearly instead of cushioning it with unnecessary setup.
 
-## Website-specific guidance
-- Homepage copy should be short, approachable, and skimmable.
-- Long-form article pages can be more detailed, but should still feel accessible.
-- If a section starts sounding like a whitepaper, simplify it unless the user explicitly wants a formal tone.
-- For benchmark or technical pages, explain what the reader is looking at before showing dense tables.
-- When using metrics, labels should be understandable to non-experts.
-- If tables use shorthand, add visible explanations nearby rather than assuming readers will infer the meaning.
-- If background context is necessary, include it once in the section where it helps most instead of repeating it across the page.
-- Methodology sections should explain the setup and caveats clearly, but should not duplicate interpretation or conclusion language.
-- Conclusion sections should synthesize, not rehash the summary section line by line.
+- Write like Michael explaining something he’s worked on to someone hearing about it for the first time. Use plain English, state his point of view directly and keep qualifications that affect the claim.
+- Keep the tone conversational and precise. Even a detailed article should be approachable. Avoid corporate, academic or promotional language unless the brief calls for a formal treatment.
+- Prefer concrete examples to vague claims that something is “meaningful,” “robust” or “substantial.” Keep conclusions proportional to the evidence.
+- Vary sentence rhythm. Keep related thoughts together and use short sentences when the pause helps. Avoid repeating the same structure across paragraphs.
+- Cut filler, repeated explanations and phrases like “for a reader,” “That is where…” or “That matters because…” when the sentence can make the point directly.
 
-## Editing preferences
-- Keep existing design direction unless the user asks for a redesign.
-- Make best-effort improvements directly instead of leaving notes about what should be changed.
-- Before changing claims based on benchmark numbers or technical content, verify them from the source files.
-- Do not remove substantial sections without clear reason.
+## Editing and review
 
-## Good outcomes
-- The page sounds like Michael, not like generated marketing copy.
-- Readers can understand the point of the page quickly.
-- Technical detail is still accurate, but easier to follow.
-- Tables, labels, and callouts help the reader instead of making the page feel denser.
-- The writing feels intentional sentence by sentence, with no obvious filler or repeated phrasing.
+- Give background once, where it helps. Introduce an unfamiliar term when the explanation first needs it. Check earlier and later references when moving a definition or example.
+- Explain what a dense table shows before presenting it. Use labels a nonexpert can understand and explain units or shorthand beside the table.
+- Check technical claims and benchmark numbers against their sources before changing them. Keep setup and caveats in the method, interpretation with the findings and a clear answer to the opening question in the conclusion.
+- When asked to edit, make the improvements directly. Preserve the existing design unless a redesign is requested. Keep substantial sections unless there’s a clear reason to remove them.
+- Preserve how people reach each page. Adding a guide here doesn’t add the page to the homepage. When editing shared styles or scripts, check the affected pages and their navigation.
