@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" class="site-theme">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verso | Michael W. Danko</title>
+    <meta name="description" content="Verso is a prototype for reading and editing Markdown files on iPhone and iPad. Compare the source and formatted views of a packing list." />
+    <link rel="canonical" href="https://michaelwdanko.com/verso.html" />
+    <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://michaelwdanko.com/verso.html" />
+    <meta property="og:title" content="Verso | Michael W. Danko" />
+    <meta property="og:description" content="Verso is a prototype for reading and editing Markdown files on iPhone and iPad. Compare the source and formatted views of a packing list." />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://michaelwdanko.com/verso.html" />
+    <meta name="twitter:title" content="Verso | Michael W. Danko" />
+    <meta name="twitter:description" content="Verso is a prototype for reading and editing Markdown files on iPhone and iPad. Compare the source and formatted views of a packing list." />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+
+    <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="brand/identity.css?v=20261228-1" />
+    <link rel="stylesheet" href="styles.css?v=20261228-1" />
+    <link rel="stylesheet" href="ios-projects.css?v=20261228-1" />
+  </head>
+  <body class="article-page">
+    <header class="site-header">
+      <a class="wordmark" href="./">
+        <picture>
+          <source media="screen and (prefers-color-scheme: dark)" srcset="images/mwd-wordmark.svg?v=2-dark#on-navy" />
+          <img src="images/mwd-wordmark.svg?v=2" width="90" height="24" alt="Michael W. Danko, home" />
+        </picture>
+      </a>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+    </header>
+
+    <main class="app-project">
+      <div class="app-story">
+        <p class="kicker">iOS prototype · <time datetime="2026-09">September 2026</time></p>
+        <h1>Verso</h1>
+        <p class="lead">I can type <code>- [x] Pack the tent</code> in a text file on my Mac. When I’m loading the car, I’d rather glance at a checklist on my phone.</p>
+        <p>I built Verso to read and edit Markdown on the Mac. The iPhone and iPad prototype opens the same document right from the Files app. In Read, you see the formatted page. In Source, you can edit the plain text behind it.</p>
+        <p>Switch between the two views in the example to see how the <code>x</code> between the brackets becomes a checkmark.</p>
+        <a class="btn btn-primary" href="https://github.com/MichaelWDanko/verso" target="_blank" rel="noreferrer">View the Mac project on GitHub ↗</a>
+      </div>
+
+      <figure class="app-example">
+        <figcaption>Camping trip.md</figcaption>
+        <fieldset class="verso-views">
+          <legend class="sr-only">Choose a view of the sample document</legend>
+          <input class="sr-only" type="radio" id="read" name="view" checked />
+          <label for="read">Read</label>
+          <input class="sr-only" type="radio" id="source" name="view" />
+          <label for="source">Source</label>
+          <div class="verso-page">
+            <h2>Camping trip</h2>
+            <p>Leave by <strong>8 a.m.</strong> on Saturday.</p>
+            <ul>
+              <li><span aria-hidden="true">☑</span><span class="sr-only">Done, </span>Pack the tent</li>
+              <li><span aria-hidden="true">☐</span><span class="sr-only">To do, </span>Buy firewood</li>
+              <li><span aria-hidden="true">☐</span><span class="sr-only">To do, </span>Fill the cooler</li>
+            </ul>
+          </div>
+          <pre><code># Camping trip
+
+Leave by **8 a.m.** on Saturday.
+
+- [x] Pack the tent
+- [ ] Buy firewood
+- [ ] Fill the cooler</code></pre>
+        </fieldset>
+      </figure>
+    </main>
+
+    <footer>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+      <p>© <span id="year"></span> Michael W. Danko</p>
+    </footer>
+    <script src="script.js?v=20261224-1"></script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" class="site-theme">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlockBook | Michael W. Danko</title>
+    <meta name="description" content="BlockBook is an iPhone address book for neighbors. Explore two fictional profiles with notes from conversations around the neighborhood." />
+    <link rel="canonical" href="https://michaelwdanko.com/blockbook.html" />
+    <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://michaelwdanko.com/blockbook.html" />
+    <meta property="og:title" content="BlockBook | Michael W. Danko" />
+    <meta property="og:description" content="BlockBook is an iPhone address book for neighbors. Explore two fictional profiles with notes from conversations around the neighborhood." />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://michaelwdanko.com/blockbook.html" />
+    <meta name="twitter:title" content="BlockBook | Michael W. Danko" />
+    <meta name="twitter:description" content="BlockBook is an iPhone address book for neighbors. Explore two fictional profiles with notes from conversations around the neighborhood." />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+
+    <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="brand/identity.css?v=20261228-1" />
+    <link rel="stylesheet" href="styles.css?v=20261228-1" />
+    <link rel="stylesheet" href="ios-projects.css?v=20261228-1" />
+  </head>
+  <body class="article-page">
+    <header class="site-header">
+      <a class="wordmark" href="./">
+        <picture>
+          <source media="screen and (prefers-color-scheme: dark)" srcset="images/mwd-wordmark.svg?v=2-dark#on-navy" />
+          <img src="images/mwd-wordmark.svg?v=2" width="90" height="24" alt="Michael W. Danko, home" />
+        </picture>
+      </a>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+    </header>
+
+    <main class="app-project">
+      <div class="app-story">
+        <p class="kicker">iOS prototype · <time datetime="2026-02">February 2026</time></p>
+        <h1>BlockBook</h1>
+        <p class="lead">You remember the house on the corner, the dog’s name and the conversation you had about the garden. The one thing you can’t remember is your neighbor’s name.</p>
+        <p>I built BlockBook to keep those details together. You can add a photo and an address to each neighbor’s profile and jot down notes as you go. The most recent note comes up first.</p>
+        <p>These two neighbors are fictional. Open their profiles to see how the notes work.</p>
+        <a class="btn btn-primary" href="https://github.com/MichaelWDanko/BlockBook" target="_blank" rel="noreferrer">View BlockBook on GitHub ↗</a>
+      </div>
+
+      <figure class="app-example neighborhood">
+        <figcaption>Neighbors on Maple Court</figcaption>
+        <details open>
+          <summary><span class="initials" aria-hidden="true">JL</span><span>Jamie Lane<small>12 Maple Court</small></span></summary>
+          <div class="neighbor-notes">
+            <p><strong>Tomato seedlings</strong>Jamie has a few extra plants for the garden. Stop by Saturday to pick them up.</p>
+            <p><strong>Met on a walk</strong>Lives on the corner. The dog’s name is Biscuit.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span class="initials" aria-hidden="true">SR</span><span>Sam Reed<small>16 Maple Court</small></span></summary>
+          <div class="neighbor-notes">
+            <p><strong>Block party</strong>Sam can bring two folding tables and a cooler.</p>
+            <p><strong>Bike rides</strong>Organizes the Sunday morning ride from the park.</p>
+          </div>
+        </details>
+      </figure>
+    </main>
+
+    <footer>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+      <p>© <span id="year"></span> Michael W. Danko</p>
+    </footer>
+    <script src="script.js?v=20261224-1"></script>
+  </body>
+</html>

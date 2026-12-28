@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" class="site-theme">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thinking Orbs for Swift | Michael W. Danko</title>
+    <meta name="description" content="Explore nine activity indicators from the Thinking Orbs for Swift iOS demo and see the SwiftUI code for each state." />
+    <link rel="canonical" href="https://michaelwdanko.com/thinking-orbs.html" />
+    <link rel="describedby" type="text/plain" href="llms.txt" title="Site context for agents" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://michaelwdanko.com/thinking-orbs.html" />
+    <meta property="og:title" content="Thinking Orbs for Swift | Michael W. Danko" />
+    <meta property="og:description" content="Explore nine activity indicators from the Thinking Orbs for Swift iOS demo and see the SwiftUI code for each state." />
+    <meta property="og:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://michaelwdanko.com/thinking-orbs.html" />
+    <meta name="twitter:title" content="Thinking Orbs for Swift | Michael W. Danko" />
+    <meta name="twitter:description" content="Explore nine activity indicators from the Thinking Orbs for Swift iOS demo and see the SwiftUI code for each state." />
+    <meta name="twitter:image" content="https://michaelwdanko.com/images/mwd-link-preview.png" />
+    <meta name="twitter:image:alt" content="Michael W. Danko’s MWD wordmark above a blue wireframe landscape." />
+
+    <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="brand/identity.css?v=20261228-1" />
+    <link rel="stylesheet" href="styles.css?v=20261228-1" />
+    <link rel="stylesheet" href="ios-projects.css?v=20261228-1" />
+  </head>
+  <body class="article-page">
+    <header class="site-header">
+      <a class="wordmark" href="./">
+        <picture>
+          <source media="screen and (prefers-color-scheme: dark)" srcset="images/mwd-wordmark.svg?v=2-dark#on-navy" />
+          <img src="images/mwd-wordmark.svg?v=2" width="90" height="24" alt="Michael W. Danko, home" />
+        </picture>
+      </a>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+    </header>
+
+    <main class="app-project">
+      <div class="app-story">
+        <p class="kicker">iOS demo · <time datetime="2026-08">August 2026</time></p>
+        <h1>Thinking Orbs for Swift</h1>
+        <p class="lead">A spinning wheel tells you an app is busy. When you ask an AI assistant a question, it’s helpful to know whether it’s still listening, looking something up or putting together a reply.</p>
+        <p>I adapted <a href="https://github.com/Jakubantalik/thinking-orbs">Jakub Antalik’s Thinking Orbs</a> for SwiftUI. The iPhone demo lets you compare nine animations at three sizes, adjust the speed and copy the Swift code for the one you want.</p>
+        <p>These are still frames. Pick a state to see the line of code that draws it with the <a href="https://github.com/MichaelWDanko/thinking-orbs-swift">Swift package</a>.</p>
+        <a class="btn btn-primary" href="https://github.com/MichaelWDanko/thinking-orbs-swift/tree/main/Demo" target="_blank" rel="noreferrer">View the iOS demo on GitHub ↗</a>
+      </div>
+
+      <figure class="app-example orb-gallery">
+        <figcaption>Activity indicators</figcaption>
+        <fieldset>
+          <legend class="sr-only">Choose an activity to show its SwiftUI code</legend>
+          <label for="working">
+            <input class="sr-only" type="radio" name="state" id="working" aria-describedby="working-code" />
+            <i class="orb-sample working" aria-hidden="true"></i>Working
+          </label>
+          <code id="working-code">ThinkingOrb(state: .working)</code>
+          <label for="searching">
+            <input class="sr-only" type="radio" name="state" id="searching" aria-describedby="searching-code" checked />
+            <i class="orb-sample searching" aria-hidden="true"></i>Searching
+          </label>
+          <code id="searching-code">ThinkingOrb(state: .searching)</code>
+          <label for="solving">
+            <input class="sr-only" type="radio" name="state" id="solving" aria-describedby="solving-code" />
+            <i class="orb-sample solving" aria-hidden="true"></i>Solving
+          </label>
+          <code id="solving-code">ThinkingOrb(state: .solving)</code>
+          <label for="listening">
+            <input class="sr-only" type="radio" name="state" id="listening" aria-describedby="listening-code" />
+            <i class="orb-sample listening" aria-hidden="true"></i>Listening
+          </label>
+          <code id="listening-code">ThinkingOrb(state: .listening)</code>
+          <label for="connecting">
+            <input class="sr-only" type="radio" name="state" id="connecting" aria-describedby="connecting-code" />
+            <i class="orb-sample connecting" aria-hidden="true"></i>Connecting
+          </label>
+          <code id="connecting-code">ThinkingOrb(state: .connecting)</code>
+          <label for="weaving">
+            <input class="sr-only" type="radio" name="state" id="weaving" aria-describedby="weaving-code" />
+            <i class="orb-sample weaving" aria-hidden="true"></i>Weaving
+          </label>
+          <code id="weaving-code">ThinkingOrb(state: .weaving)</code>
+          <label for="composing">
+            <input class="sr-only" type="radio" name="state" id="composing" aria-describedby="composing-code" />
+            <i class="orb-sample composing" aria-hidden="true"></i>Composing
+          </label>
+          <code id="composing-code">ThinkingOrb(state: .composing)</code>
+          <label for="breathing">
+            <input class="sr-only" type="radio" name="state" id="breathing" aria-describedby="breathing-code" />
+            <i class="orb-sample breathing" aria-hidden="true"></i>Breathing
+          </label>
+          <code id="breathing-code">ThinkingOrb(state: .breathing)</code>
+          <label for="shaping">
+            <input class="sr-only" type="radio" name="state" id="shaping" aria-describedby="shaping-code" />
+            <i class="orb-sample shaping" aria-hidden="true"></i>Shaping
+          </label>
+          <code id="shaping-code">ThinkingOrb(state: .shaping)</code>
+        </fieldset>
+      </figure>
+    </main>
+
+    <footer>
+      <a class="article-return" href="./#building"><span aria-hidden="true">←</span> All projects</a>
+      <p>© <span id="year"></span> Michael W. Danko</p>
+    </footer>
+    <script src="script.js?v=20261224-1"></script>
+  </body>
+</html>
