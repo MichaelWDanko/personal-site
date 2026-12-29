@@ -29,3 +29,38 @@
   --mwd-text: Arial, Helvetica, system-ui, sans-serif;
   --mwd-display: "Danko Digital", var(--mwd-text);
 }
+
+/* Pages opt in separately from the fixed colors used in artwork and swatches. */
+:root.site-theme {
+  color-scheme: light dark;
+  --page-background: var(--mwd-pearl);
+  --primary-text: var(--mwd-ink);
+  --secondary-text: #4c6077;
+  --article-text: #33445a;
+  --card-surface: #fff;
+  --divider: rgba(24, 50, 83, .16);
+  --link-color: var(--mwd-blue);
+  --button-fill: var(--mwd-blue);
+  --button-hover: #1f5c99;
+}
+
+.site-theme :focus-visible {
+  outline: 3px solid var(--link-color);
+  outline-offset: 3px;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root.site-theme {
+    --page-background: var(--mwd-navy);
+    --primary-text: var(--mwd-pearl);
+    --secondary-text: #b3c9df;
+    --article-text: #d7e5f4;
+    --card-surface: #102b4b;
+    --divider: rgba(157, 192, 226, .28);
+    --link-color: var(--mwd-sky);
+  }
+}
+
+@media print {
+  :root.site-theme { color-scheme: light; }
+}
