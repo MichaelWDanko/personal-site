@@ -20,4 +20,3 @@ For a project that should look like my site, start with the Markdown file. It in
 - [Keystone](https://keystone.michaelwdanko.com/)
 - [TurfNote](https://turfnote.michaelwdanko.com/)
 - [Tether Connections](https://tether.michaelwdanko.com/)
-- [BlockBook (iOS prototype)](https://michaelwdanko.com/blockbook.html)

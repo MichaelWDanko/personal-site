@@ -9,7 +9,7 @@ Read only the guide for the page you’re working on. If a change spans pages, r
 | Page or files | Guidance |
 | --- | --- |
 | `index.html`, `assets/homepage/homepage.js` and project cards | [Homepage](docs/pages/homepage.md) |
-| `verso.html`, `thinking-orbs.html`, `blockbook.html` and `assets/ios-projects/ios-projects.css` | [iOS projects](docs/pages/ios-projects.md) |
+| `verso.html`, `thinking-orbs.html` and `assets/ios-projects/ios-projects.css` | [iOS projects](docs/pages/ios-projects.md) |
 | `language-model.html`, `assets/language-model/language-model.css`, `assets/language-model/language-model.js` | [How a language model works](docs/pages/language-model.md) |
 | `llm-benchmarking.html` | [Can local AI do real work?](docs/pages/llm-benchmarking.md) |
 | `po-workflow.html` | [How I use AI as a product owner](docs/pages/po-workflow.md) |

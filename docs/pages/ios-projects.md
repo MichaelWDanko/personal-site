@@ -10,8 +10,7 @@ Prototype and demo dates reflect the first documented work on that iOS app. Keep
 
 - [Verso](../../verso.html) shows the iPhone and iPad prototype from September 2026. The linked GitHub project describes the Mac app. Read and Source show the same sample file.
 - [Thinking Orbs for Swift](../../thinking-orbs.html) shows the August 2026 demo. The still frames come from the [Swift package gallery](https://github.com/MichaelWDanko/thinking-orbs-swift/blob/main/Documentation/Screenshots/large-orbs-dark.png). Preserve the credit to Jakub Antalik.
-- [BlockBook](../../blockbook.html) shows the February 2026 prototype. Use fictional neighbors, addresses and notes.
 
 ## Check a revision
 
-Follow the [homepage checks](homepage.md#check-a-revision). On the detail pages, switch Markdown views, select all nine orbs and check each Swift example, and open and close both profiles. Check keyboard focus, dark appearance and the links back to All projects.
+Follow the [homepage checks](homepage.md#check-a-revision). Switch between Read and Source in Verso. Select all nine orbs and check each Swift example. On both pages, check keyboard focus, dark appearance and the links back to All projects.
