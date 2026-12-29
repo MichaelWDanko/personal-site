@@ -8,15 +8,17 @@ Read only the guide for the page you’re working on. If a change spans pages, r
 
 | Page or files | Guidance |
 | --- | --- |
-| `index.html` and project cards | [Homepage](docs/pages/homepage.md) |
-| `verso.html`, `thinking-orbs.html`, `blockbook.html` and `ios-projects.css` | [iOS projects](docs/pages/ios-projects.md) |
-| `language-model.html`, `language-model.css`, `language-model.js` | [How a language model works](docs/pages/language-model.md) |
+| `index.html`, `assets/homepage/homepage.js` and project cards | [Homepage](docs/pages/homepage.md) |
+| `verso.html`, `thinking-orbs.html`, `blockbook.html` and `assets/ios-projects/ios-projects.css` | [iOS projects](docs/pages/ios-projects.md) |
+| `language-model.html`, `assets/language-model/language-model.css`, `assets/language-model/language-model.js` | [How a language model works](docs/pages/language-model.md) |
 | `llm-benchmarking.html` | [Can local AI do real work?](docs/pages/llm-benchmarking.md) |
 | `po-workflow.html` | [How I use AI as a product owner](docs/pages/po-workflow.md) |
 | `team-leader-approach.html` | [From orchestrator to team leader](docs/pages/team-leader-approach.md) |
 | `brand/index.html`, `brand/index.html.md`, fonts and artwork | [Danko Digital and the brand page](docs/pages/brand.md) |
 
 For layout and shared components, consult [DESIGN.md](DESIGN.md). For brand decisions, the [current brand page](brand/index.html) and [its Markdown companion](brand/index.html.md) take precedence over older guidance in `DESIGN.md`.
+
+Keep root HTML pages at their existing URLs. Group each page’s styles, scripts and artwork under `assets/` by page or project. Use `assets/shared/` for site-wide styles and behavior.
 
 Keep page-specific decisions in the matching guide. When a new page gets its own guide, link it here.
 

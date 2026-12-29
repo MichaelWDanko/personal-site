@@ -108,7 +108,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  background: #141414 url("images/thinking-orbs.png") var(--x, 13.37%) var(--y, 8.14%) / 637.5% no-repeat;
+  background: #141414 url("thinking-orbs.png") var(--x, 13.37%) var(--y, 8.14%) / 637.5% no-repeat;
 }
 .orb-sample:is(.searching, .connecting, .breathing) { --x: 50%; }
 .orb-sample:is(.solving, .weaving, .shaping) { --x: 86.63%; }

@@ -344,7 +344,7 @@ footer { font-size: .76rem; }
   align-items: flex-start;
   gap: .6rem;
   padding: 1.1rem 1.25rem;
-  background: #fafaf7 url("images/local-models-landscape.webp") 37% bottom / max(100%, 488px) 100% no-repeat;
+  background: #fafaf7 url("../homepage/local-models-landscape.webp") 37% bottom / max(100%, 488px) 100% no-repeat;
 }
 .models-art strong { font-size: 1.15rem; line-height: 32px; letter-spacing: -.04em; }
 .brand-art { width: 100%; object-fit: cover; object-position: center 39%; background: var(--mwd-navy); }

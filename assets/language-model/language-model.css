@@ -5,7 +5,7 @@ html { color-scheme: light dark; scroll-padding-top: var(--guide-top); scroll-be
 .guide-bar {
   position: sticky;
   top: 0;
-  z-index: 21; /* Keep the opaque header above the fixed texture in styles.css. */
+  z-index: 21; /* Keep the opaque header above the fixed texture in site.css. */
   background: #f4f7fa;
   border-bottom: 1px solid var(--line);
 }

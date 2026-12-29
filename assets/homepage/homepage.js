@@ -1,8 +1,4 @@
-const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
-
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const reveals = document.querySelectorAll(".reveal");
 const modeRotator = document.getElementById("mode-rotator");
 const modes = [
   "figuring things out",
@@ -24,20 +20,7 @@ if (modeRotator && !reducedMotion) {
   }, 2600);
 }
 
-if (reducedMotion || !("IntersectionObserver" in window)) {
-  reveals.forEach((item) => item.classList.add("visible"));
-} else {
-  const observer = new IntersectionObserver(
-    (entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      }
-    }),
-    { threshold: 0.12 }
-  );
-  reveals.forEach((item) => observer.observe(item));
-
+if (!reducedMotion && "IntersectionObserver" in window) {
   const line = document.querySelector(".thinking-line");
   if (line) {
     // The statement can enter the viewport well before the drawing below it.

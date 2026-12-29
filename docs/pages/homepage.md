@@ -19,4 +19,6 @@ Give each card a recognizable title, an accurate date and one concrete reason to
 
 ## Check a revision
 
-Check card order, text wrapping, artwork, keyboard navigation and destinations at desktop and phone widths. If changing [styles](../../styles.css) or [behavior](../../script.js), verify the rotating line, portrait and project reveals with normal and reduced motion. Confirm which cards are actually visible.
+Check card order, text wrapping, artwork, keyboard navigation and destinations at desktop and phone widths. Confirm which cards are actually visible.
+
+After changing the [site styles](../../assets/shared/site.css), [shared script](../../assets/shared/site.js) or [homepage script](../../assets/homepage/homepage.js), check the rotating text, portrait movement, line drawing and project reveals with normal and reduced motion.

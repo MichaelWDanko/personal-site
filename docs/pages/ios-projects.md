@@ -1,6 +1,6 @@
 # iOS projects
 
-The [homepage](../../index.html#building) links to each released app’s website and App Store listing. Apps without a dedicated site have a short project page with an example. The [project styles](../../ios-projects.css) cover those pages and their homepage previews.
+The [homepage](../../index.html#building) links to each released app’s website and App Store listing. Apps without a dedicated site have a short project page with an example. The [project styles](../../assets/ios-projects/ios-projects.css) cover those pages and their homepage previews.
 
 ## Dates and availability
 

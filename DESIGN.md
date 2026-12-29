@@ -144,7 +144,7 @@ The brand page demonstrates Light (300), Normal (400) and Heavy (800). The [font
 
 Use spacing and type to show how ideas fit together. A thin divider can separate sections. Skip decorative rules beside headings and numbers that serve no purpose. Keep copy direct and give each section enough room to read comfortably.
 
-These examples come from the [site styles](styles.css) and [brand page styles](brand/guide.css). The homepage heading sizes in the frontmatter are desktop maximums. Scale them down as the viewport narrows.
+These examples come from the [site styles](assets/shared/site.css) and [brand page styles](brand/guide.css). The homepage heading sizes in the frontmatter are desktop maximums. Scale them down as the viewport narrows.
 
 | Page | Layout |
 | --- | --- |
