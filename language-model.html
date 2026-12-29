@@ -19,7 +19,7 @@
     <link rel="preload" href="fonts/danko-digital-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="brand/identity.css" />
     <link rel="stylesheet" href="styles.css?v=20261226-1" />
-    <link rel="stylesheet" href="language-model.css?v=26" />
+    <link rel="stylesheet" href="language-model.css?v=40" />
   </head>
   <body class="article-page" id="top">
     <div class="orb orb-a" aria-hidden="true"></div>
@@ -38,8 +38,12 @@
             <a href="#top">Introduction</a>
             <a class="chapter-link" href="#training">Training the model</a>
             <a href="#tokens">Tokens and embeddings</a>
-            <a href="#layers-and-attention">Inside a Transformer</a>
-            <a href="#prediction">Prediction and feedback</a>
+            <a href="#first-prediction">What comes after “It’s”?</a>
+            <a href="#next-token-scores">Scoring possible next tokens</a>
+            <a href="#second-prediction">What comes after “It’s raining”?</a>
+            <a href="#token-shares">How much each token contributes</a>
+            <a href="#prediction">Predicting “umbrella”</a>
+            <a href="#parallel-predictions">Six predictions at once</a>
             <a href="#scale">Training at scale</a>
             <a href="#parameters">What counts toward 30B?</a>
             <a href="#testing">Testing and fine-tuning</a>
@@ -63,31 +67,33 @@
           <div class="explanation">
             <div>
               <p>A simple rule could suggest an umbrella whenever I mention rain. That would work for my walk, but what if I asked “How much rain does my garden need?” How does a language model learn to tell those questions apart?</p>
-              <p>During <strong>training</strong>, a language model practices predicting what comes next in passages people have already written. One story might include the line “It’s raining. Grab an umbrella.” In this example, the model uses “It’s raining. Grab an” to predict the next word.</p>
+              <p>During <strong>training</strong>, a language model practices predicting what comes next in passages people have already written. I’ll use one short story throughout this example.</p>
+              <p>“It’s raining. Grab an umbrella.”</p>
+              <p>The training program has the whole story. For the first prediction, the model has only “It’s” to go on. What word might come next?</p>
             </div>
             <figure class="diagram example">
               <div>
-                <img src="images/rain-cloud.svg" alt="" width="108" height="90" />
-                <span>It’s raining. <br />Grab an …</span>
+                <small>What the model can use</small>
+                <span>It’s …</span>
               </div>
               <svg viewBox="0 0 48 20" aria-hidden="true"><path d="M1 10h43m-9-8 9 8-9 8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"/></svg>
               <div>
-                <img src="images/umbrella.svg" alt="" width="100" height="90" />
-                <strong>umbrella.</strong>
+                <small>What the program checks for</small>
+                <span>raining</span>
               </div>
-              <figcaption>The training text already contains the answer.</figcaption>
+              <figcaption>The first word is the input. The second word is the answer in the story.</figcaption>
             </figure>
             <div>
-              <p>The model uses a set of numbers to make its predictions. Many of those numbers start out random. Early in training, the sample model might give “apple” a 12% chance of coming next and “umbrella” just 3%.</p>
-              <p>The training program knows which word actually came next because it has the whole story. It uses the 3% the model gave “umbrella” to measure how far off the prediction was, then adjusts the numbers a little. Over many examples, the model can pick up patterns that help it finish a sentence it’s never seen before.</p>
+              <p>“It’s sunny” would make just as much sense. The model gives each possible next word a probability. The training program checks how much of a chance it gave “raining,” the word the author actually used.</p>
+              <p>Many of the numbers the model uses to make predictions start out random. The program adjusts them as the model practices. Over many examples, those adjustments can help the model finish a sentence it’s never seen before.</p>
             </div>
           </div>
         </div>
 
         <section id="data" class="topic">
           <h3>Why one story isn’t enough</h3>
-          <p>A model trained on the same story one hundred times could learn that “umbrella” comes after “Grab an” without ever making the connection between rain and umbrellas. That works right up until the next story says “It’s lunchtime. Grab an apple.”</p>
-          <p>In both stories, the model has to predict what comes after “Grab an,” but those two words alone give it no way to tell the stories apart. The clue is in the previous sentence. “It’s raining” makes an umbrella a good choice, while “It’s lunchtime” makes an apple a better fit.</p>
+          <p>If the model saw only my rain story, it might learn to give “raining” a very high probability every time it saw “It’s.” Another story might start with “It’s sunny.” A third might say “It’s lunchtime. Grab an apple.”</p>
+          <p>All three stories start the same way. The model has just one word to go on for that first prediction. Farther along in each story, it has more clues to work with.</p>
           <p>If every story about rain involved going for a walk, the model would get very little practice with questions like mine about the garden. A passage about watering tomatoes gives it a chance to learn how the same word, “rain,” can lead to a very different answer.</p>
           <details>
             <summary>How do teams choose the training text?</summary>
@@ -102,40 +108,31 @@
           <div class="explanation">
             <div>
               <h3>From words to numbers</h3>
-              <p>The first step in calculating that 3% chance of “umbrella” coming next is turning the story into numbers.</p>
+              <p>A language model makes predictions using numbers that represent the words it reads. So what numbers represent the word “It’s,” and where do they come from?</p>
               <p>A program called a <strong>tokenizer</strong> splits the story into pieces called <strong>tokens</strong>. A token might be a punctuation mark, part of a word or a whole word along with the space before it. Even a word as short as “It’s” can take several tokens.</p>
               <p>The tokenizer’s <strong>vocabulary</strong> pairs each piece of text with a number called a token ID. Since it can reuse those pieces, it doesn’t need a dictionary entry for every word in the language. It might split “raincoat” into “rain” and “coat” while keeping “raining” together. Both words start with the same four letters, but only the first uses a separate token for “rain.”</p>
               <p>Different models can use different tokenizers, each with its own vocabulary and rules for splitting up text. One might keep “lunchtime” together while another splits it into “lunch” and “time,” using an extra token for the same word.</p>
-              <p>The model predicts the next token, which can be just part of the next word. Throughout this article, the sample tokenizer  keeps things simple by leaving out spaces and treating each word and punctuation mark as a separate token. In this example, “umbrella” takes just one token.</p>
-              <p>Each colored block shows a token with its ID underneath. Both periods have the same ID, so the seven tokens use six different IDs. “Grab” and “an” are separate tokens with IDs 31 and 23.</p>
-              <p>The model uses each ID to look up a row of numbers in its <strong>embedding table</strong>. The numbers in row 31 are the <strong>embedding values</strong> for “Grab,” and the ones in row 23 are the embedding values for “an.” They give the model a starting point each time it sees those tokens.</p>
+              <p>Each prediction is for one token. For this example I’m using a simple tokenizer that leaves out spaces and treats each word and punctuation mark as one token. That makes “It’s” a single token with ID 42.</p>
+              <p>The model uses 42 to look up a row in its <strong>embedding table</strong>. The six numbers stored in that row are the <strong>embedding</strong> for “It’s.” An ordered list of numbers is called a <strong>vector</strong> and each number within a vector is a <strong>component</strong>. The first component of the embedding vector for “It’s” is 0.07. The second is −0.26.</p>
             </div>
             <figure class="diagram lookup">
-              <figcaption>Seven tokens, six different IDs</figcaption>
-              <div class="token-strip" role="img" aria-label="It’s, ID 42. Raining, ID 805. Period, ID 9. Grab, ID 31. An, ID 23. Umbrella, ID 94. Period, ID 9.">
-                <span><b>It’s</b><small>42</small></span>
-                <span class="rain"><b>raining</b><small>805</small></span>
-                <span class="period"><b>.</b><small>9</small></span>
-                <span class="grab"><b>Grab</b><small>31</small></span>
-                <span class="an"><b>an</b><small>23</small></span>
-                <span class="umbrella"><b>umbrella</b><small>94</small></span>
-                <span class="period"><b>.</b><small>9</small></span>
+              <figcaption>Looking up the first token</figcaption>
+              <div class="training-pairs">
+                <span>Token</span><span>Token ID</span>
+                <div><b>It’s</b></div><i aria-hidden="true"></i><b>42</b>
               </div>
               <table>
-                <caption>Three rows from the embedding table</caption>
+                <caption>Row 42 of the embedding table</caption>
                 <thead><tr><th scope="col">Token</th><th colspan="6" scope="colgroup">Embedding (6 values)</th></tr></thead>
                 <tbody>
-                  <tr class="rain" data-token-id="805"><th scope="row">raining <span>Row 805</span></th><td>0.14</td><td>−0.06</td><td>0.22</td><td>0.10</td><td>−0.08</td><td>−0.31</td></tr>
-                  <tr class="grab" data-token-id="31"><th scope="row">Grab <span>Row 31</span></th><td>−0.08</td><td>0.21</td><td>0.12</td><td>0.04</td><td>0.08</td><td>0.05</td></tr>
-                  <tr class="an" data-token-id="23"><th scope="row">an <span>Row 23</span></th><td>0.11</td><td>0.04</td><td>−0.15</td><td>−0.06</td><td>0.12</td><td>0.27</td></tr>
+                  <tr class="its"><th scope="row">It’s</th><td>0.07</td><td>−0.26</td><td>0.13</td><td>−0.17</td><td>−0.32</td><td>0.19</td></tr>
                 </tbody>
               </table>
             </figure>
             <div>
-              <p>Within the embedding table, every token ID is mapped to an embedding value, which is a <strong>vector</strong>, or an ordered list of numbers. The numbers within a vector are its <strong>components</strong>. In row 805 of the embedding table, the first vector component for “raining” is 0.14. The model learns patterns across all six component values, so there’s no single column that reliably tells it how wet something is.</p>
-              <p>Before training begins, the model’s designers choose the <strong>embedding dimension</strong>, or how many values go in each vector. The sample model uses six for every token, even a period.</p>
-              <p>Each value in the embedding table is a <strong>parameter</strong>, one of the numbers the training program can adjust. The token ID for “raining” stays 805 while the six values in row 805 can change. If “raining” and “drizzling” often appear in similar sentences, the model can learn similar patterns of numbers for those two tokens.</p>
-              <p>With 1,000 tokens in the vocabulary and six values per vector, the table would hold 6,000 parameters. The model has other parameters it uses to combine clues and predict what comes next. They all count toward the <a href="#parameters">size of the model</a>.</p>
+              <p>Before training begins, the model’s designers choose the <strong>embedding dimension</strong>, or how many values go in each vector. This example model uses six vector components for every token, even a period.</p>
+              <p>Each value in the embedding table is a <strong>parameter</strong>, one of the numbers the training program can adjust. The ID for “It’s” stays 42 even as the six numbers in row 42 may change during training.</p>
+              <p>With 1,000 tokens in the vocabulary and six values per vector, the embedding table would hold 6,000 parameters. The model has other parameters it uses to combine clues and predict what comes next. They all count toward the <a href="#parameters">size of the model</a>.</p>
             </div>
           </div>
           <details>
@@ -154,12 +151,12 @@
           <details class="token-comparison">
             <summary>How do two models split the same text?</summary>
             <p>The lunch story reads “It’s lunchtime. Grab an apple.” Here’s how two models split that text in <a href="https://developers.openai.com/api/docs/tokenizer">OpenAI’s tokenizer</a>, with one block per token and ␣ marking a space.</p>
-            <p><strong>GPT-5 · 8 tokens</strong></p>
+            <p>GPT-5 · 8 tokens</p>
             <div class="token-strip actual" role="img" aria-label="It, apostrophe s, space lunchtime, period, space Grab, space an, space apple, period.">
               <div><b>It</b><b class="ending">’s</b><b class="lunchtime">␣lunchtime</b><b class="period">.</b></div>
               <div><b class="grab">␣Grab</b><b class="an">␣an</b><b class="apple">␣apple</b><b class="period">.</b></div>
             </div>
-            <p><strong>GPT-4 (legacy) · 9 tokens</strong></p>
+            <p>GPT-4 (legacy) · 9 tokens</p>
             <div class="token-strip actual" role="img" aria-label="It, apostrophe s, space lunch, time, period, space Grab, space an, space apple, period.">
               <div><b>It</b><b class="ending">’s</b><b class="lunch">␣lunch</b><b class="time">time</b><b class="period">.</b></div>
               <div><b class="grab">␣Grab</b><b class="an">␣an</b><b class="apple">␣apple</b><b class="period">.</b></div>
@@ -168,7 +165,17 @@
           </details>
           <details>
             <summary>How do token IDs and embeddings fit together?</summary>
-            <p>The rain story has five words and two periods. Since both periods have ID 9, the model uses the same six parameters from row 9 twice. It looks up seven tokens but only needs six different rows, and each parameter counts just once.</p>
+            <p>Here’s how my sample tokenizer splits the whole story. The number under each token is its ID. Both periods have ID 9, so the seven tokens use six different IDs.</p>
+            <div class="token-strip story-ids" role="img" aria-label="It’s, ID 42. Raining, ID 805. Period, ID 9. Grab, ID 31. An, ID 23. Umbrella, ID 94. Period, ID 9.">
+              <span><b>It’s</b><small>42</small></span>
+              <span class="rain"><b>raining</b><small>805</small></span>
+              <span class="period"><b>.</b><small>9</small></span>
+              <span class="grab"><b>Grab</b><small>31</small></span>
+              <span class="an"><b>an</b><small>23</small></span>
+              <span class="umbrella"><b>umbrella</b><small>94</small></span>
+              <span class="period"><b>.</b><small>9</small></span>
+            </div>
+            <p>Each ID points to a row in the embedding table. Both periods use the same six parameters from row 9. Those six values only count once toward the size of the model.</p>
             <p>The tokenizer and the model have to agree on what each ID represents. If a different tokenizer gave “sunshine” ID 805, the model would still look up row 805 and use the numbers it learned for “raining.”</p>
           </details>
           <details>
@@ -181,56 +188,55 @@
         <section id="layers-and-attention" class="topic illustrated">
           <div class="explanation">
             <div class="transformer-text">
-              <h3 data-step>Inside a Transformer</h3>
-              <p>During training, the program already has all seven tokens in “It’s raining. Grab an umbrella.” How does the model get any practice predicting “umbrella” when the answer is right there in the story?</p>
-              <p>A <strong>Transformer</strong> is a type of architecture that lets a language model use clues from other tokens to interpret each token in context.</p>
-              <p>Throughout this article, I’m using a <strong>decoder-only Transformer</strong>. When predicting what comes next, this type of model can use only the current token and the ones before it.</p>
-              <p>To predict “an,” the model can use only the first four tokens, up through “Grab.” To predict “umbrella,” it can also use the fifth token, “an.” Since the story already supplies “an,” the model can work on both predictions at once. The training program checks each one separately.</p>
-              <figure class="diagram" data-visual="training-pairs">
+              <h3 id="first-prediction" data-step>What comes after “It’s”?</h3>
+              <p>The training program knows the answer is “raining,” but how can the model practice predicting it when the program already has the entire story?</p>
+              <p>A <strong>Transformer</strong> is a type of architecture that lets a model use clues from other tokens. The example model I’m using for this article is a <strong>decoder-only Transformer</strong>, which means each token can use only itself and the tokens before it. Nothing comes before “It’s” in my example.</p>
+              <p>I’ll follow “It’s” through the model as it makes its first prediction. The model starts by looking up row 42 in the embedding table. Whether “It’s” appears first, fifth or twentieth in a story, the model finds the same six numbers in the embedding table’s vector value for “It’s.”</p>
+              <p>So how does the model keep track of where “It’s” appears in the story?</p>
+              <figure class="diagram" data-visual="first-exercise">
                 <div class="stage">
-                  <h4 id="training-pairs">One story, two predictions</h4>
-                  <p>The story supplies “an.” It’s the answer in the first row and part of the input in the second.</p>
-                  <div class="training-pairs" role="img" aria-label="After the four tokens “It’s,” “raining,” a period and “Grab,” the next token is “an.” After all five, the next token is “umbrella.”">
-                    <span>What the model can use</span><span>Next in the story</span>
-                    <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <b class="grab">Grab</b></div>
-                    <i aria-hidden="true"></i><b class="an">an</b>
-                    <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <b class="grab">Grab</b> <b class="an">an</b></div>
-                    <i aria-hidden="true"></i><b class="umbrella">umbrella</b>
+                  <h4 id="first-exercise">One input, one prediction</h4>
+                  <p>The program will check for “raining.” The only token the model can use to make this prediction is “It’s.”</p>
+                  <div class="first-row">
+                    <div class="input-label"><b class="its">It’s</b> ID 42 · Position 1</div>
+                    <div>
+                      <small>Row 42 of the embedding table</small>
+                      <div class="vector"><span>0.07</span> <span>−0.26</span> <span>0.13</span> <span>−0.17</span> <span>−0.32</span> <span>0.19</span></div>
+                    </div>
+                    <div class="training-pairs">
+                      <span>Input</span><span>What comes next?</span>
+                      <div><b>It’s</b></div><i aria-hidden="true"></i><b>?</b>
+                    </div>
                   </div>
                 </div>
               </figure>
 
-              <h4 id="word-order" data-step>Combining a token with its position</h4>
-              <p>“Rain follows sun” and “Sun follows rain” use the same words but give very different forecasts. Since the embedding for a token is the same wherever it appears, how does the model keep track of word order?</p>
-              <p>The sample model has a second table called the <strong>position table</strong>. The embedding table holds a vector for each token, while the position table holds a vector for each place in the passage. In both tables, the model learns six values per row during training.</p>
-              <p>In “It’s raining. Grab an umbrella.” the first period counts as the third token, so “Grab” comes fourth and “an” comes fifth. The token ID for “an” is 23. The model looks up row 23 in the embedding table and row 5 in the position table.</p>
-              <p>If the passage began with “Grab an umbrella” instead, “an” would be second. The model would still use row 23 for its embedding, but it would get its position vector from row 2.</p>
-              <p>In the rain story, the model adds the embedding vector from row 23 to the position vector from row 5, one column at a time. The six sums form a <strong>temporary vector</strong> for “an.” The first column gives us 0.11&nbsp;+&nbsp;0.06&nbsp;=&nbsp;<strong>0.17</strong>.</p>
-              <figure class="diagram" data-visual="lookup-step">
+              <h4 id="word-order" data-step>Combining “It’s” with its position</h4>
+              <p>The model has a second table called the <strong>position table</strong>. Each row holds a position vector with six components. Row 1 is for the first position, row 2 is for the second and so on. Like the numbers in the embedding table, these values can change during training.</p>
+              <p>For “It’s,” the model looks up row 42 in the embedding table and row 1 in the position table. It adds the two rows one column at a time. In the first column, 0.07&nbsp;+&nbsp;0.05&nbsp;=&nbsp;0.12.</p>
+              <p>The six numbers in the bottom row form the <strong>temporary vector</strong>, or <strong>hidden state</strong>, for “It’s” in position 1. Together, these numbers represent what the model knows about “It’s” at this point in the calculation.</p>
+              <figure class="diagram" data-visual="first-lookup">
                 <div class="stage">
-                  <h4 id="temporary-vector">Calculating the temporary vector</h4>
-                  <p><span class="lookup-detail">“an” is fifth and has ID 23.</span> The model adds the two rows one column at a time. <span class="choice-hint" hidden>Choose a token to see its two rows.</span></p>
-                  <div class="lookup-step">
-                    <div class="token-strip" role="img" aria-label="First comes “It’s,” then “raining,” a period, “Grab” and finally “an” in fifth place.">
-                      <span><b>It’s</b><small>1st</small></span>
-                      <span><b>raining</b><small>2nd</small></span>
-                      <span><b>.</b><small>3rd</small></span>
-                      <span><b>Grab</b><small>4th</small></span>
-                      <span><b class="an">an</b><small>5th</small></span>
-                    </div>
-                    <table class="lookup-values" aria-label="Adding six pairs of vector values for “an” in position five">
+                  <h4 id="temporary-vector">The temporary vector for “It’s”</h4>
+                  <p>Each component of the temporary vector is the sum of the embedding and position values above it.</p>
+                  <div class="lookup-step single-lookup">
+                    <div class="input-label"><b class="its">It’s</b> ID 42 · Position 1</div>
+                    <table class="lookup-values" aria-label="Adding the embedding for “It’s” to the vector for position 1">
                       <tbody>
-                        <tr><th scope="row">Embedding <span>row 23</span></th><td>0.11</td><td>0.04</td><td>−0.15</td><td>−0.06</td><td>0.12</td><td>0.27</td></tr>
-                        <tr><th scope="row">Position <span>row 5</span></th><td>0.06</td><td>−0.02</td><td>0.05</td><td>0.02</td><td>−0.03</td><td>0.03</td></tr>
+                        <tr data-embedding-id="42"><th scope="row">Embedding <span>row 42</span></th><td>0.07</td><td>−0.26</td><td>0.13</td><td>−0.17</td><td>−0.32</td><td>0.19</td></tr>
+                        <tr><th scope="row">Position <span>row 1</span></th><td>0.05</td><td>−0.03</td><td>−0.04</td><td>0.02</td><td>−0.01</td><td>0.06</td></tr>
                       </tbody>
                       <tfoot>
-                        <tr><th scope="row">Temporary <span>vector</span></th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                        <tr><th scope="row">Temporary <span>vector</span></th><td>0.12</td><td>−0.29</td><td>0.09</td><td>−0.15</td><td>−0.33</td><td>0.25</td></tr>
                       </tfoot>
                     </table>
+                    <div class="calculation">
+                      <span><small>Embedding</small>0.07</span> + <span><small>Position</small>0.05</span> = <b><small>Component 1</small>0.12</b>
+                    </div>
                   </div>
                 </div>
               </figure>
-              <p>The model keeps all 12 original values in the two tables. As it processes the story, it can change the six values in the temporary vector without changing either of the original rows.</p>
+              <p>I’ll refer to this temporary vector as the row for “It’s.” As the model processes the story, it can update the six numbers in that row without changing any of the 12 original values in the embedding and position tables.</p>
               <details>
                 <summary>Do the two tables need the same number of columns?</summary>
                 <p>The vectors need the same number of components when the model adds them, but the tables can start with different widths. Meta’s OPT-350M, for example, stores 512 values per token and 1,024 per position. It converts the token vector to 1,024 values before adding the position vector.</p>
@@ -242,56 +248,667 @@
                 <p>A model with 2,000 rows in its position table can look up all 2,000 positions. If every training sequence used only the first 1,000, predictions later in the passage may be less reliable because the model never practiced using those positions.</p>
               </details>
 
-              <h4 id="what-a-layer-does" data-step>How a layer adds context</h4>
-              <p>If I write out the part of the story the model can use to predict “umbrella,” I’ve got five tokens on my sheet of paper. Each token gets a row with its position, its text and the six components of its temporary vector.</p>
-              <p>If I replace “raining” with “lunchtime,” only the second row changes. The token “an” still has ID 23 and still comes fifth, so its starting vector is identical in both stories. How does the model use a clue three tokens back to make a different prediction after “an”?</p>
-              <p>The sample model has three <strong>layers</strong>. Each layer performs a series of calculations to update the temporary vector for every token in the passage.</p>
-              <p>Within each layer, <strong>attention</strong> brings clues from earlier tokens into the row being updated. For “Grab,” the fourth token, attention can use the first four rows. For “an,” the fifth token, it can use all five, including the one for “raining.”</p>
-              <p>Whether it uses four rows or five, attention calculates <strong>six adjustments per token</strong> because each temporary vector has six components. The layer adds each adjustment to its matching component.</p>
-              <figure class="diagram" data-visual="layer-start">
+              <p>The initial hidden state for “It’s” combines information about the token and its position in the story. How does the model use those six numbers to predict what comes next?</p>
+              <p>In my example, the model updates the temporary vector in three stages called <strong>layers</strong>. Layer 1 passes its updated vector to layer 2, which updates it again and passes it to layer 3. After layer 3, the model uses the six updated components in the temporary vector to work out how likely each token in its vocabulary is to come next.</p>
+
+              <h4 id="what-a-layer-does" data-step>What does layer 1 do with the temporary vector?</h4>
+              <p>Layer 1 updates the temporary vector for “It’s” twice. For the first update, I’ll follow the first component of that temporary vector, which starts at 0.12.</p>
+              <p>The part of the layer that calculates the first adjustment is called <strong>attention</strong>. It can use information from the current token and any tokens that came before it. So far, the model has just the one token, “It’s.”</p>
+              <p>To work out how much to add to 0.12, attention needs to do two things.</p>
+              <ul>
+                <li>Calculate a weighted sum for the first component of the temporary vector for “It’s.”</li>
+                <li>Determine how much of that sum to use for the adjustment.</li>
+              </ul>
+              <figure class="diagram" data-visual="first-component">
                 <div class="stage">
-                  <h4 id="starting-vector">The starting row for “an”</h4>
-                  <p>Each token has a row. In both stories, “an” is fifth and its first component is 0.17.</p>
-                  <div class="layer-start">
-                    <div class="token-sheet">
-                      <table>
-                        <caption>Five tokens, six values per vector</caption>
-                        <thead><tr><th scope="col" aria-label="Token number"><span>Token </span>#</th><th scope="col">Text</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
-                        <tbody>
-                          <tr data-token-id="42"><td>1</td><th scope="row">It’s</th><td>0.12</td><td>0.03</td><td>−0.05</td><td>0.01</td><td>0.11</td><td>0.10</td></tr>
-                          <tr data-token-id="805"><td>2</td><th scope="row">raining</th><td>0.13</td><td>−0.02</td><td>0.20</td><td>0.12</td><td>−0.09</td><td>−0.30</td></tr>
-                          <tr data-token-id="9"><td>3</td><th scope="row">.</th><td>−0.13</td><td>0.11</td><td>−0.01</td><td>0.05</td><td>0.09</td><td>0.05</td></tr>
-                          <tr data-token-id="31"><td>4</td><th scope="row">Grab</th><td>−0.15</td><td>0.22</td><td>0.01</td><td>0.08</td><td>0.07</td><td>0.05</td></tr>
-                          <tr data-token-id="23"><td>5</td><th scope="row">an</th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
-                        </tbody>
-                      </table>
+                  <h4 id="first-component">What gets added to <span data-component="start">0.12</span>?</h4>
+                  <p>The <span data-component="ordinal">first</span> component starts at <span data-component="start">0.12</span>. Attention needs to calculate the adjustment.</p>
+                  <div class="first-row">
+                    <div>
+                      <small>The temporary vector for “It’s” at the start of layer 1</small>
+                      <div class="vector"><span class="selected">0.12</span> <span>−0.29</span> <span>0.09</span> <span>−0.15</span> <span>−0.33</span> <span>0.25</span></div>
                     </div>
                     <div class="calculation">
-                      <span><small>Embedding</small>0.11</span> + <span><small>Position</small>0.06</span> = <b><small>Start</small>0.17</b>
+                      <span><small>Start</small><span data-component="start">0.12</span></span> + <span><small>Adjustment</small>?</span> = <b><small>New value</small>?</b>
                     </div>
                   </div>
                 </div>
               </figure>
 
               <section id="attention">
-                <h4 id="layer-weights" data-step>How attention calculates the first adjustment</h4>
-                <p>To predict the sixth token in the rain story, the model can use information from all five preceding tokens. Since “an” is the fifth token, its temporary vector is the one the model will eventually use to make that prediction.</p>
-                <p>How does attention use all five tokens to figure out how much to add to the first component of the temporary vector for “an”?</p>
-                <p>Attention calculates a separate sum for each token in “It’s raining. Grab an” so it can decide how much of each sum to use.</p>
-                <p>To calculate the first adjustment, layer 1 uses six <strong>weights</strong>, one for each component in our temporary vector. A weight is a parameter that acts as a multiplier.</p>
-                <p>For “an,” the first component value for the temporary vector is <strong>0.17</strong>. For this calculation, layer 1 uses a weight of 1.20 for the first component of every token’s temporary vector, so 0.17&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.204.</p>
-                <p>Attention repeats this calculation for the remaining five vector components using their corresponding weights, then adds all six results together to get a <strong>weighted sum</strong> of 0.10 for “an.”</p>
-                <p>Layer 1 uses the same six weights for all five tokens. The temporary vector for “raining” has different component values, so its weighted sum is 0.40.</p>
-                <p>If the model were predicting token 1,001 and could use all 1,000 preceding tokens, it would still use those same six weights to calculate 1,000 weighted sums.</p>
-                <figure class="diagram" data-visual="weight-step">
+                <h4 id="layer-weights" data-step>Calculating the weighted sum for the first component</h4>
+                <p id="types-of-weights">Layer 1 multiplies each of the six starting values of the temporary vector for “It’s” by a <strong>learned weight</strong>, or a number the model learned during training. The learned weights used for this calculation are called <strong>value projection weights</strong>. Layer 1 stores a separate column of six weights for each component and reuses those columns for every token.</p>
+                <p class="choice-hint" hidden>Use the buttons above the diagram to switch between the six components and demonstrate how the weights are applied for each component of the temporary vector. The yellow row marks your selection. The Learned Weight column changes while the six starting values stay the same. Choose 1 to follow the calculations in the text.</p>
+                <p>For component 1, the model uses the first column of value projection weights. The first row pairs 0.12 from the temporary vector for “It’s” with the first weight, 1.20. Multiplying them gives 0.12&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.144.</p>
+                <p>In the second row, the model multiplies the second component, −0.29, by the second weight in that same column, 0.50. The result, −0.145, is part of the sum for the first component.</p>
+                <p>The model does the same for the remaining four rows. Adding all six results gives a <strong>weighted sum</strong> of 0.10 for the first component of the temporary vector for “It’s.” The component itself is still 0.12.</p>
+                <figure class="diagram" data-visual="first-sum">
                   <div class="stage">
-                    <h4 id="weighted-sum">One weighted sum per token</h4>
-                    <p>Each component of the temporary vector has its own weight. <span class="choice-hint" hidden>Choose another token to see the component values change while the weights stay the same.</span></p>
+                    <h4 id="weighted-sum">Six inputs for component&nbsp;<span data-component="number">1</span> of “It’s”</h4>
+                    <p><span class="choice-hint" hidden>Choose a component to see its six learned weights. </span>The starting values stay the same.</p>
+                    <div class="weight-step component-example">
+                      <div class="component-choices" role="group" aria-label="Choose a component of the temporary vector for “It’s”" hidden>
+                        <button type="button" aria-label="Component 1" aria-pressed="true">1</button>
+                        <button type="button" aria-label="Component 2" aria-pressed="false">2</button>
+                        <button type="button" aria-label="Component 3" aria-pressed="false">3</button>
+                        <button type="button" aria-label="Component 4" aria-pressed="false">4</button>
+                        <button type="button" aria-label="Component 5" aria-pressed="false">5</button>
+                        <button type="button" aria-label="Component 6" aria-pressed="false">6</button>
+                      </div>
+                      <table class="math-table">
+                        <caption>All six rows contribute to the sum for the highlighted component.</caption>
+                        <thead><tr><th scope="col" aria-label="Input component number">Input #</th><th scope="col">Starting value</th><td></td><th scope="col">Learned Weight</th><td></td><th scope="col">Result</th></tr></thead>
+                        <tbody>
+                          <tr class="selected"><th scope="row">1</th><td>0.12</td><td>×</td><td>1.20</td><td>=</td><td>0.144</td></tr>
+                          <tr><th scope="row">2</th><td>−0.29</td><td>×</td><td>0.50</td><td>=</td><td>−0.145</td></tr>
+                          <tr><th scope="row">3</th><td>0.09</td><td>×</td><td>1.00</td><td>=</td><td>0.090</td></tr>
+                          <tr><th scope="row">4</th><td>−0.15</td><td>×</td><td>0.50</td><td>=</td><td>−0.075</td></tr>
+                          <tr><th scope="row">5</th><td>−0.33</td><td>×</td><td>−0.20</td><td>=</td><td>0.066</td></tr>
+                          <tr><th scope="row">6</th><td>0.25</td><td>×</td><td>0.08</td><td>=</td><td>0.020</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row" colspan="5">Weighted sum for component&nbsp;<span data-component="number">1</span></th><td data-component="sum">0.10</td></tr></tfoot>
+                      </table>
+                      <span class="sr-only" role="status"></span>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="first-adjustment" data-step>How much of the weighted sum does “It’s” contribute?</h4>
+                <p>The weighted sum for the first component is 0.10. To decide how much of it to use, attention divides 100% among the available tokens. Since “It’s” is the first token in the story, it gets all 100%.</p>
+                <p>That percentage is an <strong>attention weight</strong>. The model calculates it for this update. For the first component, the adjustment is 0.10&nbsp;×&nbsp;100%&nbsp;=&nbsp;0.10.</p>
+                <p>At this point, the model is trying to predict what comes after “It’s,” the first token in our story. To make that prediction, the model will eventually use all six components of the temporary vector for “It’s”. So far, I’ve shown how attention in layer 1 updates the first of those six components. The model adds the adjustment of 0.10 to the starting value of 0.12, bringing it to 0.22.</p>
+                <p>Each component of the temporary vector for “It’s” gets its own adjustment. To calculate each component’s weighted sum, the model uses the same six starting values but a different column of learned weights. For example, when calculating the weighted sum for the second component, the model still uses the first component’s starting value of 0.12.</p>
+                <p>Together, the six weighted sums form the <strong>value vector</strong> for “It’s.” Its first component is the 0.10 we calculated earlier. The model applies the same attention weight to all six weighted sums. Since that weight is 100%, each weighted sum becomes the adjustment for the corresponding component of the temporary vector.</p>
+                <p>When more than one token is available, the model compares the token it’s updating with each available token, including itself. Each comparison produces a score. The model converts those scores into percentages that add up to 100%, with higher scores receiving a larger share. <a href="#attention-weights">I’ll walk through how the model calculates those scores and percentages later, when it has five tokens to work with.</a></p>
+                <figure class="diagram" data-visual="first-attention">
+                  <div class="stage">
+                    <h4 id="first-attention">Updating the <span data-component="ordinal">first</span> component</h4>
+                    <p>The sum of <span data-component="sum">0.10</span> came from the weights for component <span data-component="number">1</span>. Since “It’s” is the only token, attention uses 100% of that sum.</p>
+                    <div class="first-row component-update">
+                      <div class="training-pairs">
+                        <span>What the model can use</span><span>Next token</span>
+                        <div><b>It’s</b></div><i aria-hidden="true"></i><b>?</b>
+                      </div>
+                      <div class="adjustment">
+                        <div class="operation">Attention calculates the adjustment</div>
+                        <div class="calculation">
+                          <span><small>Weighted sum</small><span data-component="sum">0.10</span></span> × <span><small>Attention weight</small>100%</span> = <b><small>Adjustment</small><span data-component="sum">0.10</span></b>
+                        </div>
+                      </div>
+                      <div class="residual">
+                        <div class="operation">The model adds it to component <span data-component="number">1</span></div>
+                        <div class="calculation">
+                          <span><small>Component <span data-component="number">1</span></small><span data-component="start">0.12</span></span> + <span><small>Adjustment</small><span data-component="term">0.10</span></span> = <b><small>New value</small><span data-component="updated">0.22</span></b>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <details id="component-weights">
+                  <summary>How do the weights for components 1 and 2 give different adjustments?</summary>
+                  <p>For component 1, the model multiplies 0.12 by 1.20 to get 0.144. For component 2, it multiplies that same 0.12 by 1.80 to get 0.216.</p>
+                  <p>The six numbers in the first Result column add up to 0.10. The six in the second add up to 0.32. Since “It’s” is the only token, the model uses 100% of each sum to update the matching component.</p>
+                  <figure class="diagram comparison-step">
+                    <figcaption>Same six inputs, two columns of learned weights</figcaption>
+                    <table class="component-sums" aria-label="First and second components of the temporary vector for “It’s”">
+                      <colgroup></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+                      <thead>
+                        <tr><th scope="col" rowspan="2">Input</th><th scope="colgroup" colspan="2">Component 1</th><th scope="colgroup" colspan="2">Component 2</th></tr>
+                        <tr><th scope="col">Weight</th><th scope="col">Result</th><th scope="col">Weight</th><th scope="col">Result</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>0.12</td><td>1.20</td><td>0.144</td><td>1.80</td><td>0.216</td></tr>
+                        <tr><td>−0.29</td><td>0.50</td><td>−0.145</td><td>0.20</td><td>−0.058</td></tr>
+                        <tr><td>0.09</td><td>1.00</td><td>0.090</td><td>1.30</td><td>0.117</td></tr>
+                        <tr><td>−0.15</td><td>0.50</td><td>−0.075</td><td>1.40</td><td>−0.210</td></tr>
+                        <tr><td>−0.33</td><td>−0.20</td><td>0.066</td><td>−1.00</td><td>0.330</td></tr>
+                        <tr><td>0.25</td><td>0.08</td><td>0.020</td><td>−0.30</td><td>−0.075</td></tr>
+                      </tbody>
+                      <tfoot>
+                        <tr><th scope="row">Sum</th><td colspan="2">0.10</td><td colspan="2">0.32</td></tr>
+                        <tr><th scope="row">Start</th><td colspan="2">0.12</td><td colspan="2">−0.29</td></tr>
+                        <tr><th scope="row">Add</th><td colspan="2">+0.10</td><td colspan="2">+0.32</td></tr>
+                        <tr><th scope="row">New value</th><td colspan="2">0.22</td><td colspan="2">0.03</td></tr>
+                      </tfoot>
+                    </table>
+                  </figure>
+                  <p>The first component goes from 0.12 to 0.22. The second starts at −0.29, so adding its own adjustment of 0.32 brings it to 0.03.</p>
+                </details>
+                <details>
+                  <summary>Does the model still compare “It’s” with itself?</summary>
+                  <p>Yes. Normally, the model compares the row it’s updating with every row it can use. Each comparison gets a score. The model turns those scores into percentages that add up to 100%.</p>
+                  <p>For “It’s,” there’s only one comparison. Whatever score it gets, its share of the total is 100%. The math gets more interesting when the model has <a href="#token-shares">two rows to choose from</a>.</p>
+                </details>
+
+                <details id="sharing-weights">
+                  <summary>Can different layers use the same learned weights?</summary>
+                  <p>Yes. The people who design a model can choose to share some or all of the learned weights across layers. In my example, each layer has its own weights.</p>
+                  <p>I’ll call the six learned weights for <a href="#weighted-sum">component 1 of “It’s”</a> Set A. Layer 1 uses Set A to calculate the weighted sum for the first component of every token. For “It’s,” all six multiplications in the table help work out how much to add to 0.12.</p>
+                  <p>Layer 1 uses a different set of six weights, Set B, for the second component of every token. For “It’s,” the model uses the same six starting values from the temporary vector with Set B to work out how much to add to −0.29.</p>
+                  <p>Layer 2 has its own Set A for the first component and its own Set B for the second. So does layer 3. Counting just Set A across the three layers gives 3&nbsp;×&nbsp;6&nbsp;=&nbsp;18 stored weights.</p>
+                  <p>If all three layers shared Set A, the model would store just six weights for that first component. Layer 2 would use the row that layer 1 just updated, so the same weights could still give a different sum.</p>
+                  <p>Meta’s Llama 3 70B has 80 layers, each with its own set of learned weights. A model called ALBERT-base shares one set across all 12 of its layers.</p>
+                </details>
+                <details id="weight-count">
+                  <summary>How many learned weights does the model need for six input components?</summary>
+                  <p>In layer 1, each weighted sum uses all six input components, with one learned weight per input. To calculate one sum for each of the six components being updated, this part of layer 1 needs 6&nbsp;×&nbsp;6&nbsp;=&nbsp;36 learned weights. It reuses those 36 weights for every token.</p>
+                  <p>Even a weight of 0 counts as a parameter, though it leaves that input out of the sum. A weight of 2 doubles the input and a negative weight reverses its sign.</p>
+                  <p>The number of outputs can differ from the number of inputs. Eight sets of six weights would turn six inputs into eight outputs using 48 weights. To add the result back to the original vector, the model could use six sets of eight weights to bring it back to six components.</p>
+                  <p>For example, Meta’s OPT-350M stores 512 values per token and 1,024 per position. It uses 1,024 sets of 512 weights to convert each token embedding to 1,024 values so it can add the position vector.</p>
+                </details>
+
+                <h4 id="second-adjustment" data-step>What happens to component #1 next?</h4>
+                <p>So far, the model has calculated two vectors for “It’s.”</p>
+                <p>The <strong>temporary vector</strong>, or initial hidden state, for “It’s” contains the six numbers we calculated by adding the embedding vector and the position vector together.</p>
+                <p>The <strong>value vector</strong> contains the six weighted sums we calculated using those same six numbers and the learned value projection weights.</p>
+                <p>Since “It’s” is the only token available, attention uses 100% of its value vector. This means the model can calculate the updated temporary vector by adding the two vectors together, one component at a time.</p>
+                <table class="component-summary" aria-label="The first update to the temporary vector for “It’s” in layer 1, with one column per component">
+                  <thead>
+                    <tr><th scope="col">Vector</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Temporary vector</th><td>0.12</td><td>−0.29</td><td>0.09</td><td>−0.15</td><td>−0.33</td><td>0.25</td></tr>
+                    <tr><th scope="row">+&nbsp;Value vector (100%)</th><td>0.10</td><td>0.32</td><td>−0.01</td><td>0.19</td><td>0.03</td><td>−0.49</td></tr>
+                  </tbody>
+                  <tfoot>
+                    <tr><th scope="row">Updated temporary vector</th><td>0.22</td><td>0.03</td><td>0.08</td><td>0.04</td><td>−0.30</td><td>−0.24</td></tr>
+                  </tfoot>
+                </table>
+                <p>Each numbered column shows how the model updated one component of the temporary vector. For the first component, the model added 0.10 to 0.12, bringing its value to 0.22.</p>
+                <p>The six numbers in the bottom row form the updated temporary vector, or <strong>post-attention hidden state</strong>, for “It’s.”</p>
+                <p>This completes the first of two updates in layer&nbsp;1, but the model still hasn’t predicted what comes after “It’s.”</p>
+
+                <h4 id="feed-forward-network" class="network-heading">Why does layer 1 update the temporary vector a second time?</h4>
+                <p>The training program already knows that “raining” comes after “It’s” in my story. What it needs to find out is how likely the model thinks “raining” is when all it has to go on is “It’s.”</p>
+                <p>Before the model can make that prediction, it needs to finish processing the temporary vector through all three layers.</p>
+                <p>Attention has completed the first update in layer 1. The second update gives the model an opportunity to recognize and respond to patterns in the relationships between the six components of the updated temporary vector.</p>
+
+                <h4 id="learned-patterns" class="network-heading">What kinds of patterns can a model learn?</h4>
+                <p>Here’s a little more of my training story.</p>
+                <p>“It’s raining. Grab an …”</p>
+                <p>The mention of rain gives the model a clue that the next word might be “umbrella.”</p>
+                <p>If I shorten the passage to “Grab an …” I’ve removed that clue. I could still be talking about an umbrella. I just haven’t provided any information about the weather.</p>
+                <p>A language model can learn that certain combinations of words make “umbrella” a more likely prediction. It can also learn that the absence of a particular clue provides little reason to change that prediction in either direction.</p>
+                <p>The model recognizes these patterns through the numbers in its temporary vectors.</p>
+                <p>When the model gets to “an,” attention allows information about “raining” to influence the temporary vector for “an.” The second part of the layer can then respond to patterns in those updated numbers.</p>
+                <p>This part of the layer is called a <strong>feed-forward network</strong>. “Feed-forward” means the numbers move in one direction, from the inputs through a series of calculations to the outputs.</p>
+
+                <h4 id="feed-forward-weights" class="network-heading">How the feed-forward network works</h4>
+                <p>The feed-forward network uses its own set of learned weights, called <strong>feed-forward weights</strong>.</p>
+                <p>In my sample model, these weights serve two purposes.</p>
+                <ul class="network-terms">
+                  <li><strong>Input projection weights</strong> determine how much each component of the updated temporary vector contributes to a weighted sum.</li>
+                  <li><strong>Output projection weights</strong> determine how much the intermediate results contribute to the adjustments the model will make to the temporary vector.</li>
+                </ul>
+                <p>Between these two calculations, the network applies a mathematical rule that allows some patterns to influence the result while others contribute nothing.</p>
+                <p>The model learns both sets of weights during training. As the model practices predicting the next token, the training program measures how well it did and uses that information to adjust the feed-forward weights. Over time, these adjustments can improve the accuracy of the model’s predictions.</p>
+                <p>The feed-forward network works with each token’s updated temporary vector separately, using the same weights for every token in layer 1. Layers 2 and 3 each have their own feed-forward network and learned weights.</p>
+                <figure class="diagram" data-visual="network-overview">
+                  <div class="stage">
+                    <h4 id="network-overview">The second update for “It’s”</h4>
+                    <p>The feed-forward network uses all six updated values to calculate one adjustment for each component.</p>
+                    <div class="first-row">
+                      <div>
+                        <small>Temporary vector after attention</small>
+                        <div class="vector"><span class="selected">0.22</span> <span>0.03</span> <span>0.08</span> <span>0.04</span> <span>−0.30</span> <span>−0.24</span></div>
+                      </div>
+                      <div class="network-flow">
+                        <div><b>Input projection weights</b><small>The network combines the six values into weighted sums.</small></div>
+                        <div><b>The rule in this example</b><small>Positive sums stay the same. Negative sums become zero.</small></div>
+                        <div><b>Output projection weights</b><small>The network uses the results to calculate the adjustments.</small></div>
+                      </div>
+                      <div class="calculation">
+                        <span><small>Component 1</small>0.22</span> + <span><small>Adjustment</small>?</span> = <b><small>New value</small>?</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="feed-forward-sum" data-step>Calculating the weighted sum</h4>
+                <p>For the first prediction in my story, the model still has just one token to work with, “It’s.”</p>
+                <p>Attention has updated all six components of its temporary vector. The first component started at 0.12 and now has a value of 0.22.</p>
+                <p>The feed-forward network will use all six updated components to calculate another adjustment for each component. I’ll continue following the first one.</p>
+                <p>For this calculation, layer 1 stores a column of six input projection weights, one for each component of the temporary vector.</p>
+                <p>I’ve chosen 0.50, 1.00, 0.50, 0.25, 0.30 and −0.25 as the six weights for this example. As training continues, the program may increase or decrease any of these values.</p>
+                <p>The first component has an updated value of 0.22. Multiplying it by the first input projection weight gives us 0.22&nbsp;×&nbsp;0.50&nbsp;=&nbsp;0.11.</p>
+                <p>The network repeats this calculation for the remaining five components. Adding all six results gives us a weighted sum of 0.16.</p>
+                <p>The feed-forward network has completed the first part of its calculation. The first component of the temporary vector is still 0.22.</p>
+                <figure class="diagram" data-visual="input-projection">
+                  <div class="stage">
+                    <h4 id="input-projection">Six inputs for the weighted sum</h4>
+                    <p>Attention updated the first component to 0.22. The feed-forward network already has 0.50 stored as its first weight for this sum.</p>
+                    <div class="network-inputs">
+                      <table class="math-table" aria-label="Six updated values for “It’s” multiplied by their input projection weights">
+                        <thead><tr><th scope="col">Updated value</th><td></td><th scope="col">Input projection weight</th><td></td><th scope="col">Result</th></tr></thead>
+                        <tbody>
+                          <tr><td>0.22</td><td>×</td><td>0.50</td><td>=</td><td>0.11</td></tr>
+                          <tr><td>0.03</td><td>×</td><td>1.00</td><td>=</td><td>0.03</td></tr>
+                          <tr><td>0.08</td><td>×</td><td>0.50</td><td>=</td><td>0.04</td></tr>
+                          <tr><td>0.04</td><td>×</td><td>0.25</td><td>=</td><td>0.01</td></tr>
+                          <tr><td>−0.30</td><td>×</td><td>0.30</td><td>=</td><td>−0.09</td></tr>
+                          <tr><td>−0.24</td><td>×</td><td>−0.25</td><td>=</td><td>0.06</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row" colspan="4">Weighted sum</th><td>0.16</td></tr></tfoot>
+                      </table>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="activation-function" data-step>When should a pattern influence a prediction?</h4>
+                <p>In my umbrella example, the mention of rain could make “umbrella” a more likely prediction. Leaving out the weather could have no effect on that prediction at all.</p>
+                <p>A mathematical rule called an <strong>activation function</strong> gives the feed-forward network the ability to make this kind of distinction.</p>
+                <p>For my sample model, I’ve chosen a simple activation function that keeps positive numbers and replaces negative numbers with zero.</p>
+                <p>If the six components had produced a weighted sum of −0.16, the activation function would have replaced it with zero. That particular calculation would contribute nothing to the adjustment.</p>
+                <p>The weighted sum for “It’s” is 0.16. Since it’s positive, the activation function leaves it unchanged.</p>
+                <p>In a larger feed-forward network, the model calculates many weighted sums using different combinations of learned weights. Each sum passes through the activation function. With the rule I’ve chosen, some of those sums will contribute to the adjustment while others contribute nothing.</p>
+                <p>As training changes the input projection weights, it also changes which combinations of inputs produce a positive result. This is one way the model learns to respond selectively to different patterns in the text.</p>
+                <figure class="diagram" data-visual="activation-examples">
+                  <div class="stage">
+                    <h4 id="activation-examples">Which sums contribute?</h4>
+                    <p>The same rule applies to both examples. Only the positive sum contributes to the adjustment.</p>
+                    <div class="activation-examples">
+                      <div>
+                        <b>For “It’s”</b>
+                        <small>Weighted sum</small><span>0.16</span>
+                        <div>The positive sum stays the same</div>
+                        <small>Result</small><span>0.16</span>
+                      </div>
+                      <div>
+                        <b>What if?</b>
+                        <small>Weighted sum</small><span>−0.16</span>
+                        <div>The negative sum becomes zero</div>
+                        <small>Result</small><span>0.00</span>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="feed-forward-adjustment" data-step>Calculating the adjustment</h4>
+                <p>The feed-forward network now uses its output projection weights to calculate the adjustment for each component of the temporary vector.</p>
+                <p>I’ve simplified this example so that only one weighted sum contributes to the adjustment of the first component.</p>
+                <p>I’ve chosen −0.50 as the output projection weight for this calculation. Multiplying by −0.50 cuts the value in half and reverses its sign.</p>
+                <p>0.16&nbsp;×&nbsp;(−0.50)&nbsp;=&nbsp;−0.08</p>
+                <p>The feed-forward network has calculated an adjustment of −0.08 for the first component.</p>
+                <p>The model adds this adjustment to the current value of 0.22.</p>
+                <p>0.22&nbsp;+&nbsp;(−0.08)&nbsp;=&nbsp;0.14</p>
+                <p>This completes both updates to the first component of the temporary vector in layer 1.</p>
+                <figure class="diagram" data-visual="second-residual">
+                  <div class="stage">
+                    <h4 id="second-residual">The second update in layer 1</h4>
+                    <p>The activation function kept 0.16. A separate weight of −0.50 determines how much it changes the first component of “It’s.”</p>
+                    <div class="first-row component-update">
+                      <div class="adjustment">
+                        <div class="operation">The network calculates the adjustment</div>
+                        <div class="calculation">
+                          <span><small>After activation</small>0.16</span> × <span><small>Output projection weight</small>(−0.50)</span> = <b><small>Adjustment</small>−0.08</b>
+                        </div>
+                      </div>
+                      <div class="residual">
+                        <div class="operation">The model adds it to the first component</div>
+                        <div class="calculation">
+                          <span><small>After attention</small>0.22</span> + <span><small>Adjustment</small>(−0.08)</span> = <b><small>New value</small>0.14</b>
+                        </div>
+                      </div>
+                      <table class="network-values" aria-label="First component of the temporary vector for “It’s” in layer 1">
+                        <thead><tr><th scope="col">Stage</th><th scope="col">First component</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">Starting value</th><td>0.12</td></tr>
+                          <tr><th scope="row">After attention</th><td>0.22</td></tr>
+                          <tr><th scope="row">After the feed-forward network</th><td><b>0.14</b></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="has-the-model-learned" data-step>Has the model learned anything yet?</h4>
+                <p>How does the training program know whether 0.14 is a better value than 0.22?</p>
+                <p>It doesn’t. My training story contains no instructions about what any of these numbers should be. What it does contain is the word that actually came after “It’s.”</p>
+                <p>So far, the model has been changing the numbers in its temporary vector, or hidden state, as it works toward a prediction. All of its learned weights have stayed the same. The input projection weight of 0.50 is still 0.50.</p>
+                <p>Once the temporary vector has passed through all three layers, the model will use its six final numbers to calculate the probability of each token in its vocabulary coming next.</p>
+                <p>The training program can then check how much of a chance the model gave “raining.” The higher the probability it assigned to that word, the better it did on this particular prediction.</p>
+                <p>After checking all six predictions in the story, the training program will work backward through the calculations to determine how to adjust the model’s learned weights.</p>
+                <p>Those adjustments will influence the predictions the model makes the next time it encounters a passage of text.</p>
+                <figure class="diagram" data-visual="temporary-and-stored">
+                  <div class="stage">
+                    <h4 id="temporary-and-stored">What changed during the second update?</h4>
+                    <p>The first component of the temporary vector for “It’s” changed. All the learned weights stayed fixed, including the two shown here.</p>
+                    <div class="first-row network-check">
+                      <table class="network-values" aria-label="Values before and after the feed-forward update in layer 1">
+                        <thead><tr><th scope="col">Value</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">First component</th><td>0.22</td><td>0.14</td></tr>
+                          <tr><th scope="row">First input projection weight</th><td>0.50</td><td>0.50</td></tr>
+                          <tr><th scope="row">Output projection weight</th><td>−0.50</td><td>−0.50</td></tr>
+                        </tbody>
+                      </table>
+                      <div class="training-pairs">
+                        <span>What the model can use</span><span>What the program checks</span>
+                        <div><b class="its">It’s</b></div><i aria-hidden="true"></i><b class="rain">raining</b>
+                      </div>
+                      <small>The training program checks the probability of “raining” once the model has made its prediction.</small>
+                    </div>
+                  </div>
+                </figure>
+                <details id="activation-functions">
+                  <summary>Do all language models use the same activation function?</summary>
+                  <p>The people designing a language model have several options for how the feed-forward network processes its intermediate results.</p>
+                  <ul class="network-terms">
+                    <li><strong>ReLU</strong> (Rectified Linear Unit) keeps positive numbers and replaces negative numbers with zero. I’ve used this approach in my example because the arithmetic is easy to follow.</li>
+                    <li><strong>GELU</strong> (Gaussian Error Linear Unit) makes a more gradual adjustment, allowing some negative values to contribute.</li>
+                    <li><strong>SwiGLU</strong> (Swish Gated Linear Unit) uses an additional set of learned weights to control how much of one calculation passes through to the next.</li>
+                  </ul>
+                  <p>These approaches give the network different ways to learn complex relationships between its inputs.</p>
+                </details>
+
+                <h4 id="finishing-its" data-step>Following “It’s” through all three layers</h4>
+                <p>Layer 1 has finished both updates to the temporary vector for “It’s.” The model added the adjustment from attention to bring the first component from 0.12 to 0.22. Then it added the adjustment from the feed-forward network, bringing that same component down to 0.14.</p>
+                <p>Layer 2 receives the whole vector, so its first component starts at 0.14. Layers 2 and 3 each repeat both updates with their own learned weights. I’ve used sample values for those two layers in the table. The model still has to predict what comes after “It’s.”</p>
+                <figure class="diagram" data-visual="first-layers">
+                  <div class="stage">
+                    <h4 id="first-layers">The first component of “It’s”</h4>
+                    <p>The model adds the blue adjustment to the current value. The result in gold becomes the next starting value.</p>
+                    <div class="first-row layer-overview">
+                      <table class="layer-equations">
+                        <caption>Layer 1</caption>
+                        <tbody>
+                          <tr><th scope="row">Attention</th><td>0.10 × 100% = <b>0.10</b></td></tr>
+                          <tr><th scope="row">First update</th><td>0.12 + <span>0.10</span> = <b>0.22</b></td></tr>
+                        </tbody>
+                        <tbody>
+                          <tr><th scope="row">Feed-forward network</th><td>0.16 × (−0.50) = <b>−0.08</b></td></tr>
+                          <tr><th scope="row">Second update</th><td>0.22 + <span>(−0.08)</span> = <b>0.14</b></td></tr>
+                        </tbody>
+                      </table>
+                      <table class="layer-trace" aria-label="First component of the temporary vector for “It’s”">
+                        <thead><tr><th scope="col">Layer</th><th scope="col">Start</th><th scope="col">After first<br />update</th><th scope="col">After second<br />update</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">1</th><td>0.12</td><td>0.22</td><td>0.14</td></tr>
+                          <tr><th scope="row">2</th><td>0.14</td><td>0.21</td><td>0.18</td></tr>
+                          <tr><th scope="row">3</th><td>0.18</td><td>0.23</td><td>0.20</td></tr>
+                        </tbody>
+                      </table>
+                      <div>
+                        <small>All six components after layer 3</small>
+                        <div class="vector"><b>0.20</b> <span>0.15</span> <span>0.30</span> <span>0.17</span> <span>0.26</span> <span>0.01</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <details id="residual-stream">
+                  <summary>How does a token’s hidden state relate to the residual stream?</summary>
+                  <p>As the model works through the layers, it carries each token’s temporary vector forward and adds the adjustments from attention and the feed-forward network. This flow of information is called the <strong>residual stream</strong>.</p>
+                  <p>The hidden state for “It’s” is the row of six numbers for that token at a particular point in the stream.</p>
+                  <p>In layer 1, attention used all six numbers to calculate the first component’s adjustment of 0.10. The model also carried the starting value of 0.12 directly to the addition step. That direct path is called a <strong>residual connection</strong>.</p>
+                  <p>Adding 0.10 to 0.12 gave us 0.22. The feed-forward network then calculated an adjustment of −0.08, bringing the first component down to 0.14.</p>
+                  <p>Layer 2 starts with all six numbers in the updated temporary vector. The hidden state for “It’s” at the end of layer 1 is also its initial hidden state in layer 2.</p>
+                </details>
+
+                <h4 id="next-token-scores" data-step>How can the model score “raining” if it only has “It’s”?</h4>
+                <p>The temporary vector that comes out of layer 3 is the <strong>final hidden state</strong> for “It’s.” Its six components are now 0.20, 0.15, 0.30, 0.17, 0.26 and 0.01. The model still has to turn them into a prediction.</p>
+                <p>Every token in the model’s vocabulary is a possible next token. That includes “raining,” “sunny,” “lunchtime” and even the period. The model can consider all of them without looking ahead in the story.</p>
+                <p>The model’s <strong>output layer</strong> stores six learned <strong>output weights</strong> for each token in the vocabulary. The weights for “raining” were already in the model before it saw this story. They’d be there even if “raining” never appeared in the story at all.</p>
+                <p>To score “raining,” the model multiplies each of those six components by its matching output weight for “raining” and adds the results.</p>
+                <p>The first multiplication is 0.20&nbsp;×&nbsp;2&nbsp;=&nbsp;0.40. The six results add up to 1. That’s the <strong>score</strong> for “raining” as the next token.</p>
+                <p>To score “sunny,” the model uses the same six components of the vector for “It’s” with the set of weights for “sunny.” In my example, that gives a score of 2. The model does this for every token in its vocabulary.</p>
+                <figure class="diagram" data-visual="first-scores">
+                  <div class="stage">
+                    <h4 id="first-scores">One input, two possible next tokens</h4>
+                    <p>The left column shows the six components of the temporary vector for “It’s” after layer 3. The same six numbers produce different scores because “raining” and “sunny” have different output weights.</p>
+                    <div class="candidate-scores">
+                      <table aria-label="Output scores for two tokens using the same six components of the final row for “It’s”">
+                        <thead><tr><th scope="col">It’s</th><th scope="col">raining</th><th scope="col">sunny</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">0.20</th><td>× 2 = 0.40</td><td>× 4 = 0.80</td></tr>
+                          <tr><th scope="row">0.15</th><td>× 1 = 0.15</td><td>× 2 = 0.30</td></tr>
+                          <tr><th scope="row">0.30</th><td>× 0 = 0.00</td><td>× 0 = 0.00</td></tr>
+                          <tr><th scope="row">0.17</th><td>× 1 = 0.17</td><td>× 2 = 0.34</td></tr>
+                          <tr><th scope="row">0.26</th><td>× 1 = 0.26</td><td>× 2 = 0.52</td></tr>
+                          <tr><th scope="row">0.01</th><td>× 2 = 0.02</td><td>× 4 = 0.04</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row">Score</th><td>1.00</td><td>2.00</td></tr></tfoot>
+                      </table>
+                      <small>Each score is the sum of the six results in its column.</small>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="next-token-probabilities" data-step>How likely is “raining” to come next?</h4>
+                <p>A higher score means a token is more likely. To find out how much more likely, the model turns all the scores into <strong>probabilities</strong> that add up to 100%.</p>
+                <p>Some scores can be negative, so the model first turns each one into a positive number. I can do that on a scientific calculator. Entering 1 and pressing the e<sup>x</sup> button gives me about 2.72 for “raining.” Doing the same for 2 gives me about 7.39 for “sunny.” In my example, the results for all the other tokens add up to 3.49.</p>
+                <p>That makes the total 2.72 + 7.39 + 3.49 = 13.60. The share for “raining” is 2.72 ÷ 13.60, or 20%. Dividing 7.39 by the same total gives “sunny” about 54%. The model thinks “sunny” is the most likely next token.</p>
+                <p>Those probabilities are the model’s prediction. The training program can check it without asking the model to pick a winner.</p>
+                <figure class="diagram" data-visual="first-probabilities">
+                  <div class="stage">
+                    <h4 id="first-probabilities">From scores to probabilities</h4>
+                    <p>After “It’s,” how much of the total belongs to each possible next token? I’ve grouped the rest of the vocabulary in one row.</p>
+                    <div class="probability-table">
+                      <table aria-label="Rounded scores, positive values and probabilities after “It’s”">
+                        <thead><tr><th scope="col">Next token</th><th scope="col">Score</th><th scope="col">e<sup>x</sup></th><th scope="col">Chance</th></tr></thead>
+                        <tbody>
+                          <tr class="rain"><th scope="row">raining</th><td>1</td><td>2.72</td><td>20%</td></tr>
+                          <tr><th scope="row">sunny</th><td>2</td><td>7.39</td><td>54%</td></tr>
+                          <tr><th scope="row">All others</th><td>…</td><td>3.49</td><td>26%</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row">Total</th><td></td><td>13.60</td><td>100%</td></tr></tfoot>
+                      </table>
+                      <div class="calculation">
+                        <span><small>For “raining”</small>2.72</span> ÷ <span><small>Total</small>13.60</span> = <b><small>Chance</small>20%</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <details>
+                  <summary>Where did the other numbers in the total come from?</summary>
+                  <p>I picked 2, 1, 0, 1, 1 and 2 as the output weights for “raining.” For “sunny,” I picked 4, 2, 0, 2, 2 and 4. Doubling every weight doubles the sum, giving “sunny” a score of 2. In a trained model the two sets of weights could be quite different.</p>
+                  <p>The calculator’s e<sup>x</sup> button raises a number called <i>e</i>, about 2.718, to the power of the score. For “sunny,” that gives about 2.718 × 2.718, or 7.39. For the rest of the vocabulary, I’ve used 3.49 as an example total so I don’t have to show a calculation for every token.</p>
+                  <p>Turning the scores into positive numbers this way and dividing each one by the total is called <strong>softmax</strong>. I’ve rounded the numbers here to make the arithmetic easier to follow.</p>
+                </details>
+
+                <h4 id="learning-from-raining" data-step>Checking the first prediction</h4>
+                <p>Now the training program looks at the answer in the story. The model favored “sunny,” but the story says “It’s raining.” The number the program needs is the 20% the model gave “raining.”</p>
+                <p>The program calculates a penalty called <strong>loss</strong>. The higher the probability for “raining,” the smaller the penalty. At 100% the loss would be zero.</p>
+                <p>To get the loss for 20%, I enter 0.20 on my calculator and press ln, the natural logarithm button. I get about −1.61. The program reverses the sign, so the loss is about 1.61.</p>
+                <p>What if the story had started with “It’s sunny” instead? The model would still have had only “It’s” to go on, so it would have made exactly the same prediction. The program would check the 54% for “sunny” and get a smaller loss.</p>
+                <figure class="diagram" data-visual="first-loss">
+                  <div class="stage">
+                    <h4 id="first-loss">Same prediction, different answers</h4>
+                    <p>The model’s input stays “It’s.” <span class="choice-hint" hidden>Change the story to see which probability the program checks.</span></p>
+                    <div class="score-step check-answer">
+                      <div class="answer-options" role="group" aria-label="Choose the training text" hidden>
+                        <button type="button" data-answer="raining" aria-pressed="true">It’s raining.</button>
+                        <button type="button" data-answer="sunny" aria-pressed="false">It’s sunny.</button>
+                      </div>
+                      <div class="odds">
+                        <div data-token="sunny">sunny <span>54%</span><i style="--amount: 54%"></i></div>
+                        <div class="chosen" data-token="raining">raining <span>20%</span><i style="--amount: 20%"></i></div>
+                        <div>All others combined <span>26%</span><i style="--amount: 26%"></i></div>
+                      </div>
+                      <div aria-live="polite" aria-atomic="true">
+                        <small class="checked-token">The story says “raining.” The program checks 20%.</small>
+                        <div class="output-weight">Loss = −ln(0.20) ≈ 1.61</div>
+                      </div>
+                      <small>I’m using the rounded probabilities shown above.</small>
+                    </div>
+                  </div>
+                </figure>
+                <p>That completes the first exercise. The model has made a prediction and the program has measured the loss. The program waits until it has the losses for the whole story before it changes any learned weights.</p>
+
+                <h4 id="second-prediction" data-step>What comes after “It’s raining”?</h4>
+                <p>Back in the original story, the next exercise starts with two tokens. Why does the model get “raining” when it thought “sunny” was more likely? The training program takes both tokens straight from the story.</p>
+                <p>For the first prediction, “raining” was the answer the program checked. For the second prediction, “raining” is part of the input. The answer this time is the period.</p>
+                <p>Now the model needs a temporary vector for “raining.” Its token ID is 805 and it’s second in the story. The model adds row 805 of the embedding table to row 2 of the position table. Adding 0.14 and −0.01 gives the first component of the temporary vector, 0.13.</p>
+                <figure class="diagram" data-visual="second-lookup">
+                  <div class="stage">
+                    <h4 id="raining-vector">The temporary vector for “raining”</h4>
+                    <p>The first component of the embedding is 0.14. Adding −0.01 for position 2 gives 0.13, the first component of the temporary vector.</p>
+                    <div class="lookup-step single-lookup">
+                      <div class="input-label"><b class="rain">raining</b> ID 805 · Position 2</div>
+                      <table class="lookup-values" aria-label="Adding the embedding for “raining” to the vector for position 2">
+                        <tbody>
+                          <tr data-embedding-id="805"><th scope="row">Embedding <span>row 805</span></th><td>0.14</td><td>−0.06</td><td>0.22</td><td>0.10</td><td>−0.08</td><td>−0.31</td></tr>
+                          <tr><th scope="row">Position <span>row 2</span></th><td>−0.01</td><td>0.04</td><td>−0.02</td><td>0.02</td><td>−0.01</td><td>0.01</td></tr>
+                        </tbody>
+                        <tfoot>
+                          <tr><th scope="row">Temporary <span>vector</span></th><td>0.13</td><td>−0.02</td><td>0.20</td><td>0.12</td><td>−0.09</td><td>−0.30</td></tr>
+                        </tfoot>
+                      </table>
+                      <div class="calculation">
+                        <span><small>Embedding</small>0.14</span> − <span><small>Decrease</small>0.01</span> = <b><small>Component 1</small>0.13</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="second-sum" data-step>What can “raining” contribute?</h4>
+                <p>I’ll follow the first component again. To update the 0.13 for “raining,” layer 1 can now use two rows. It can look back at “It’s” because that token comes first. The row for “It’s” still can’t look ahead at “raining.”</p>
+                <p>The <a href="#weighted-sum">weighted sum we calculated for “It’s”</a> was 0.10, the first component of its value vector. For “raining,” layer 1 applies the same six value projection weights to the six components of its temporary vector. The first multiplication gives 0.13&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.156. Adding all six results gives us 0.40, the first component of the value vector for “raining.”</p>
+                <figure class="diagram" data-visual="second-sum">
+                  <div class="stage">
+                    <h4 id="raining-sum">The weighted sum for “raining”</h4>
+                    <p>The component values come from the temporary vector for “raining.” The learned weights are the same ones layer 1 used for “It’s.”</p>
                     <div class="weight-step">
-                      <div class="value-choices" role="group" aria-label="Choose a token to see its calculation" hidden></div>
+                      <table class="math-table">
+                        <caption>Story position 2 · 6 values per vector</caption>
+                        <thead><tr><th scope="col" aria-label="Component number">Component #</th><th scope="col">Component Value</th><td></td><th scope="col">Learned Weight</th><td></td><th scope="col">Result</th></tr></thead>
+                        <tbody>
+                          <tr><th scope="row">1</th><td>0.13</td><td>×</td><td>1.20</td><td>=</td><td>0.156</td></tr>
+                          <tr><th scope="row">2</th><td>−0.02</td><td>×</td><td>0.50</td><td>=</td><td>−0.010</td></tr>
+                          <tr><th scope="row">3</th><td>0.20</td><td>×</td><td>1.00</td><td>=</td><td>0.200</td></tr>
+                          <tr><th scope="row">4</th><td>0.12</td><td>×</td><td>0.50</td><td>=</td><td>0.060</td></tr>
+                          <tr><th scope="row">5</th><td>−0.09</td><td>×</td><td>−0.20</td><td>=</td><td>0.018</td></tr>
+                          <tr><th scope="row">6</th><td>−0.30</td><td>×</td><td>0.08</td><td>=</td><td>−0.024</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row" colspan="5">Sum for “raining”</th><td>0.40</td></tr></tfoot>
+                      </table>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="token-shares" data-step>How much each token contributes</h4>
+                <p>When the model updated “It’s,” attention used 100% of its value vector. To update “raining,” attention has to divide 100% between two value vectors. Since I’m following the first component, the two weighted sums we’re working with are 0.10 for “It’s” and 0.40 for “raining.”</p>
+                <p>What would an even split do? I picked 50% each to make the math easy. Half of 0.10 is 0.05. Half of 0.40 is 0.20. Each of those amounts is a <strong>contribution</strong>. Together they’d add 0.05&nbsp;+&nbsp;0.20&nbsp;=&nbsp;0.25 to the first component of “raining.”</p>
+                <figure class="diagram" data-visual="share-practice">
+                  <div class="stage">
+                    <h4 id="first-two-rows">One token, then two</h4>
+                    <p>Each row gets its own 100%. <span class="choice-hint" hidden>Move the slider to see how the split changes the amount added to “raining.”</span></p>
+                    <div class="share-practice">
+                      <div class="share-row">
+                        <b>Updating “It’s”</b>
+                        <div class="share-labels"><span class="its">It’s · 100%</span></div>
+                        <div class="share-bar" aria-hidden="true"></div>
+                        <small>0.10 × 100% = 0.10</small>
+                      </div>
+                      <div class="share-row">
+                        <b>Updating “raining”</b>
+                        <div class="share-labels">
+                          <span class="its">It’s · <span data-share>50%</span></span>
+                          <span class="rain">raining · <span data-share>50%</span></span>
+                        </div>
+                        <div class="share-bar split">
+                          <input type="range" min="0" max="100" value="50" hidden aria-label="Share for “It’s” when updating “raining”" />
+                        </div>
+                        <table aria-label="Practice contributions to the first component of “raining”">
+                          <thead><tr><th scope="col">Token</th><th scope="col">Sum × attention weight</th><th scope="col">Contribution</th></tr></thead>
+                          <tbody>
+                            <tr class="its"><th scope="row">It’s</th><td>0.10 × 50%</td><td>0.05</td></tr>
+                            <tr class="rain"><th scope="row">raining</th><td>0.40 × 50%</td><td>0.20</td></tr>
+                          </tbody>
+                          <tfoot><tr><th scope="row" colspan="2">Practice adjustment</th><td>0.25</td></tr></tfoot>
+                        </table>
+                        <button type="button" hidden>Split evenly</button>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+                <p>The weighted sum for “It’s” stayed at 0.10 in both examples. What changed was how much of it went into each row.</p>
+                <p>I chose an even split for practice. The model works out its own split by comparing the row it’s updating with each row it can use. For “raining,” that takes two comparisons, one with “It’s” and one with itself.</p>
+                <p>Once all three layers have finished, the output layer uses the final row for “raining” to predict what follows “It’s raining.” The training program checks the probability the model gave the period.</p>
+
+                <h4 id="more-predictions" data-step>How much of the story can each prediction use?</h4>
+                <p>The period is the third token. With “It’s raining.” as the input, the model uses the row for the period to predict “Grab.” With “It’s raining. Grab” as the input, it uses the row for “Grab” to predict “an.”</p>
+                <p>Each new exercise includes one more token from the training text. Seven tokens give the program six predictions it can check. There’s nothing after the last period in this story.</p>
+                <figure class="diagram" data-visual="training-pairs">
+                  <div class="stage">
+                    <h4 id="training-pairs">One story, six predictions</h4>
+                    <p>The first answer in the training text is “raining.” From the second row on, “raining” is part of the input.</p>
+                    <div class="training-pairs" role="img" aria-label="Each row adds the next token from the story. After “It’s” comes “raining,” then a period, “Grab,” “an,” “umbrella” and a final period.">
+                      <span>What the model can use</span><span>Next in text</span>
+                      <div><b>It’s</b></div>
+                      <i aria-hidden="true"></i><b class="rain">raining</b>
+                      <div><b>It’s</b> <b class="rain">raining</b></div>
+                      <i aria-hidden="true"></i><b class="period">.</b>
+                      <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b></div>
+                      <i aria-hidden="true"></i><b class="grab">Grab</b>
+                      <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <b class="grab">Grab</b></div>
+                      <i aria-hidden="true"></i><b class="an">an</b>
+                      <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <div><b class="grab">Grab</b> <b class="an">an</b></div></div>
+                      <i aria-hidden="true"></i><b class="umbrella">umbrella</b>
+                      <div><b>It’s</b> <b class="rain">raining</b><b class="period">.</b> <div><b class="grab">Grab</b> <b class="an">an</b> <b class="umbrella">umbrella</b></div></div>
+                      <i aria-hidden="true"></i><b class="period">.</b>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="five-rows" data-step>What comes after “Grab an”?</h4>
+                <p>A model trained on the same story one hundred times could learn that “umbrella” comes after “Grab an” without ever making the connection between rain and umbrellas. That works right up until the next story says “It’s lunchtime. Grab an apple.”</p>
+                <p>In both stories, the model has to predict what comes after “Grab an,” but those two words alone give it no way to tell the stories apart. The clue is in the previous sentence. “It’s raining” makes an umbrella a good choice, while “It’s lunchtime” makes an apple a better fit.</p>
+                <p>In the rain story, the model can use five tokens for this prediction. I’ve put them on a sheet of paper, one row per token. Each row holds that token’s temporary vector, or initial hidden state. The model calculates its six components by adding the token’s embedding to its position vector.</p>
+                <p>“An” has ID 23 and comes fifth in both stories. Adding 0.11 from row 23 of the embedding table to 0.06 from row 5 of the position table gives 0.17. If I change “raining” to “lunchtime,” only the second row changes. How can that change reach the fifth row?</p>
+                <figure class="diagram" data-visual="layer-start">
+                  <div class="stage">
+                    <h4 id="starting-vector">The starting row for “an”</h4>
+                    <p>Each token has a row. In both stories, “an” is fifth and its first component is 0.17.</p>
+                    <div class="layer-start">
+                      <div class="token-sheet">
+                        <table>
+                          <caption>Five tokens, six components per vector</caption>
+                          <thead><tr><th scope="col" aria-label="Token number"><span>Token </span>#</th><th scope="col">Text</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+                          <tbody>
+                            <tr data-token-id="42"><td>1</td><th scope="row">It’s</th><td>0.12</td><td>−0.29</td><td>0.09</td><td>−0.15</td><td>−0.33</td><td>0.25</td></tr>
+                            <tr data-token-id="805"><td>2</td><th scope="row">raining</th><td>0.13</td><td>−0.02</td><td>0.20</td><td>0.12</td><td>−0.09</td><td>−0.30</td></tr>
+                            <tr data-token-id="9"><td>3</td><th scope="row">.</th><td>−0.13</td><td>0.11</td><td>−0.01</td><td>0.05</td><td>0.09</td><td>0.05</td></tr>
+                            <tr data-token-id="31"><td>4</td><th scope="row">Grab</th><td>−0.15</td><td>0.22</td><td>0.01</td><td>0.08</td><td>0.07</td><td>0.05</td></tr>
+                            <tr data-token-id="23"><td>5</td><th scope="row">an</th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <div class="calculation">
+                        <span><small>Embedding</small>0.11</span> + <span><small>Position</small>0.06</span> = <b><small>Start</small>0.17</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+                <details id="row-calculations">
+                  <summary>How did the model get the numbers for each row?</summary>
+                  <p>For “an,” the model adds two rows to get its temporary vector. Then it multiplies the six components by the same weights layer 1 used for “It’s” and “raining.”</p>
+                  <figure class="diagram row-calculator">
+                    <figcaption><span class="lookup-detail">“an” is fifth and has ID 23.</span> <span class="choice-hint" hidden>Choose a token to see both calculations.</span></figcaption>
+                    <div class="lookup-step">
+                      <div class="token-strip" role="img" aria-label="First comes “It’s,” then “raining,” a period, “Grab” and finally “an” in fifth place.">
+                        <span><b>It’s</b><small>1st</small></span>
+                        <span><b>raining</b><small>2nd</small></span>
+                        <span><b>.</b><small>3rd</small></span>
+                        <span><b>Grab</b><small>4th</small></span>
+                        <span><b class="an">an</b><small>5th</small></span>
+                      </div>
+                      <table class="lookup-values" aria-label="Adding six pairs of vector values for “an” in position five">
+                        <tbody>
+                          <tr data-embedding-id="23"><th scope="row">Embedding <span>row 23</span></th><td>0.11</td><td>0.04</td><td>−0.15</td><td>−0.06</td><td>0.12</td><td>0.27</td></tr>
+                          <tr><th scope="row">Position <span>row 5</span></th><td>0.06</td><td>−0.02</td><td>0.05</td><td>0.02</td><td>−0.03</td><td>0.03</td></tr>
+                        </tbody>
+                        <tfoot>
+                          <tr><th scope="row">Temporary <span>vector</span></th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                    <div class="weight-step">
                       <table class="math-table">
                         <caption>Story position 5 · 6 values per vector</caption>
-                        <thead><tr><th scope="col" aria-label="Component number">Component #</th><th scope="col">Component Value</th><td></td><th scope="col">Weight</th><td></td><th scope="col">Result</th></tr></thead>
+                        <thead><tr><th scope="col" aria-label="Component number">Component #</th><th scope="col">Component Value</th><td></td><th scope="col">Learned Weight</th><td></td><th scope="col">Result</th></tr></thead>
                         <tbody>
                           <tr><th scope="row">1</th><td>0.17</td><td>×</td><td>1.20</td><td>=</td><td>0.204</td></tr>
                           <tr><th scope="row">2</th><td>0.02</td><td>×</td><td>0.50</td><td>=</td><td>0.010</td></tr>
@@ -303,31 +920,201 @@
                         <tfoot><tr><th scope="row" colspan="5">Sum for “an”</th><td>0.10</td></tr></tfoot>
                       </table>
                     </div>
-                  </div>
-                </figure>
-                <details id="weight-count">
-                  <summary>How many weights does the model need for six input components?</summary>
-                  <p>Each input needs a matching weight. The six weights in the example produce one sum per token. To produce six sums per token, this part of the layer uses six sets of six weights, or 36 weights in all.</p>
-                  <p>Even a weight of 0 counts as a parameter, though it leaves that input out of the sum. A weight of 2 doubles the input and a negative weight reverses its sign.</p>
-                  <p>The number of outputs can differ from the number of inputs. Eight sets of six weights would turn six inputs into eight outputs using 48 weights. To add the result back to the original vector, the model could use six sets of eight weights to bring it back to six components.</p>
-                  <p>For example, Meta’s OPT-350M stores 512 values per token and 1,024 per position. It uses 1,024 sets of 512 weights to convert each token embedding to 1,024 values so it can add the position vector.</p>
+                  </figure>
+                  <p>With 1,000 tokens, layer 1 would reuse the same six learned weights to calculate 1,000 sums for the first component, one per token.</p>
                 </details>
 
-                <h4 id="token-shares" data-step>How much each token contributes</h4>
-                <p>Now that the model has a weighted sum for each of the five rows, it needs to work out how much of each sum to use for “an.”</p>
-                <p>Attention uses another set of weights to turn the row for “an” into a vector that describes what to look for. A separate set of weights turns each of the five rows into a vector to compare it with.</p>
-                <p>For each comparison, attention multiplies matching components of the two vectors and adds the results. It converts the five results into percentages that add up to 100%. Each percentage is that row’s <strong>share</strong> of the mix for “an.” The model stores the weights, but it calculates these shares from the passage it’s reading.</p>
-                <p>Each row’s <strong>contribution</strong> is its weighted sum multiplied by its share. The share for “raining” is 10%, so its contribution is 0.40&nbsp;×&nbsp;10%&nbsp;=&nbsp;0.04. The period gets a larger share, 27%, but its sum is −0.10, so it brings the total down by 0.027.</p>
-                <p>The five contributions add up to <strong>+0.05</strong>. The layer adds that adjustment to the first component of the temporary vector for “an,” so 0.17&nbsp;+&nbsp;0.05&nbsp;=&nbsp;0.22. If the adjustment were zero, the value would stay at 0.17.</p>
-                <p>Each of the other five components has its own set of six weights. For each one, the layer calculates five new weighted sums and uses the same percentages to combine them.</p>
-                <p>When I replace “raining” with “lunchtime,” the weights stay the same, but the model gets different sums and percentages. This time the five contributions add up to −0.04, so the first component drops from 0.17 to 0.13. Changing one word in the previous sentence has now changed the vector for “an.”</p>
+                <h4 id="updating-an" data-step>How does the model choose the percentages?</h4>
+                <p>The model now has five value vectors, one for each token in “It’s raining. Grab an.” Each value vector contains six weighted sums. To update the first component of the temporary vector for “an,” the model needs to decide how much of the first weighted sum from each of those five value vectors to use.</p>
+                <p>The first component of the temporary vector for “an” is still 0.17. Layer 1 uses the same six <a href="#layer-weights">value projection weights</a> as before. The first multiplication gives us 0.17&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.204. All six products add up to 0.10. That sum happens to be the same as the one for “It’s.”</p>
+                <p>How much should the model add to 0.17? It needs one contribution from each of the five tokens. I’ll start with the first one. What percentage of the 0.10 for “It’s” should it use this time?</p>
+                <figure class="diagram" data-visual="contribution-step">
+                  <div class="stage">
+                    <h4 id="rain-contribution">Updating “an”</h4>
+                    <p>The number underneath each token is the first component of its value vector. How much of the 0.10 for “It’s” will the model use?</p>
+                    <div class="contribution-step">
+                      <div class="attention">
+                        <div class="token-strip">
+                          <span class="its"><b>It’s</b><small>0.10</small></span>
+                          <span class="rain"><b>raining</b><small>0.40</small></span>
+                          <span class="period"><b aria-label="Period">.</b><small>−0.10</small></span>
+                          <span class="grab"><b>Grab</b><small>−0.03</small></span>
+                          <span class="an"><b>an</b><small>0.10</small></span>
+                        </div>
+                        <svg viewBox="0 0 500 94" aria-hidden="true" fill="none" stroke="#d7c6ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M50 3 Q50 75 448 84 M436 73 L448 84 L435 93" />
+                        </svg>
+                        <span>First component of “an” = 0.17</span>
+                      </div>
+                      <div class="calculation">
+                        <span><small>Sum for “It’s”</small>0.10</span> × <span><small>Attention weight</small>?%</span> = <b><small>Contribution</small>?</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="attention-weights" data-step>Comparing “an” with the first token, “It’s”</h4>
+                <p>We’re updating “an,” so it stays on one side of all five comparisons. On the other side we’ll have “It’s,” “raining,” the period, “Grab” and finally “an” itself.</p>
+                <p>The weighted sums in each token’s value vector tell us what that token can contribute. To determine how much of the value vector for “It’s” to use, the model goes back to the <a href="#temporary-vector">temporary vectors</a> for “an” and “It’s.” The six components in each row come from adding the token’s embedding to its position vector, one column at a time.</p>
+                <p>For “an” in position 5, the first column gave us 0.11&nbsp;+&nbsp;0.06&nbsp;=&nbsp;0.17. For “It’s” in position 1, it gave us 0.07&nbsp;+&nbsp;0.05&nbsp;=&nbsp;0.12.</p>
+                <table class="comparison-inputs" aria-label="The six components of each temporary vector at the start of layer 1">
+                  <thead><tr><th scope="col">Token</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">an</th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                    <tr><th scope="row">It’s</th><td>0.12</td><td>−0.29</td><td>0.09</td><td>−0.15</td><td>−0.33</td><td>0.25</td></tr>
+                  </tbody>
+                </table>
+                <p>For this comparison, the model uses two other sets of learned weights. It uses the <strong>query projection weights</strong> to turn the six components for “an” into a pair of numbers, 1 and 2. This pair is the <strong>query</strong>. It describes what to look for.</p>
+                <p>The model uses the <strong>key projection weights</strong> to turn the six components for “It’s” into a second pair, called the <strong>key</strong>. I’ll round those two numbers to 0.25 and 0.30. Each number in either pair is a weighted sum, calculated just as we did earlier.</p>
+                <p>If I write one pair under the other, the 1 lines up with 0.25 and the 2 lines up with 0.30. The model multiplies down each column. The first gives us 1&nbsp;×&nbsp;0.25&nbsp;=&nbsp;0.25 and the second gives us 2&nbsp;×&nbsp;0.30&nbsp;=&nbsp;0.60.</p>
+                <p>Adding the two results gives us 0.25&nbsp;+&nbsp;0.60&nbsp;=&nbsp;0.85.</p>
+                <p>Longer lists can give us larger sums simply because there are more numbers to add. To account for that, the model divides by the square root of the number of columns. We have two columns, and the square root of 2 is about 1.414.</p>
+                <p>Dividing 0.85 by 1.414 gives “It’s” an <strong>attention score</strong> of about 0.601. This score helps determine how much “It’s” contributes to “an.” The model will score possible next tokens later, after layer 3.</p>
+                <figure class="diagram" data-visual="comparison-step">
+                  <div class="stage">
+                    <h4 id="attention-comparisons">One comparison, one score</h4>
+                    <p>The query for “an” is on top. The key for “It’s” is underneath it. The model multiplies the two numbers in each column. The resulting 0.25 and 0.60 add up to 0.85.</p>
+                    <div class="pair-comparison">
+                      <table aria-label="Comparing the pair for “an” with the rounded pair for “It’s”">
+                        <thead><tr><td></td><th scope="col">First number</th><th scope="col">Second number</th></tr></thead>
+                        <tbody>
+                          <tr class="an"><th scope="row">an</th><td>1</td><td>2</td></tr>
+                          <tr class="its"><th scope="row">It’s</th><td>× 0.25</td><td>× 0.30</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row">Result</th><td>0.25</td><td>0.60</td></tr></tfoot>
+                      </table>
+                      <div class="pair-sum"><small>Sum of the two products</small>0.25 + 0.60 = 0.85</div>
+                      <div class="calculation">
+                        <span><small>Sum</small>0.85</span> ÷ <span><small>Square root of 2</small>1.414</span> ≈ <b><small>Attention score</small>0.601</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+                <details>
+                  <summary>Where did the two pairs of numbers come from?</summary>
+                  <p>Each number in a pair takes six multiplications and one sum. To calculate the first number in the query for “an,” the model uses the weights 2, 1, 1, 1, 2 and 2. The first component of its temporary vector is still 0.17, so the first multiplication is 0.17&nbsp;×&nbsp;2&nbsp;=&nbsp;0.34. Adding all six results gives us 0.34 + 0.02 − 0.10 − 0.04 + 0.18 + 0.60 = 1.</p>
+                  <p>For the second number, the model uses the weights 3, 1, −1, −2, 1 and 4 on the same row. That gives us 0.51 + 0.02 + 0.10 + 0.08 + 0.09 + 1.20 = 2.</p>
+                  <p>To calculate the key for “It’s,” the model uses 12 key projection weights. The model multiplies each of the six numbers in the first column by the weight beside it. Adding those six products gives us 0.2507. Repeating the calculation with the same six inputs and the last column of weights gives us 0.2994. Those are the numbers I rounded to 0.25 and 0.30.</p>
+                  <figure class="diagram comparison-step">
+                    <table class="pair-weights">
+                      <caption>Two weighted sums for “It’s”</caption>
+                      <thead><tr><th scope="col">Row for “It’s”</th><th scope="col">Weights for the first number</th><th scope="col">Weights for the second number</th></tr></thead>
+                      <tbody>
+                        <tr><td>0.12</td><td>−1.31</td><td>−1.18</td></tr>
+                        <tr><td>−0.29</td><td>−3.63</td><td>−2.61</td></tr>
+                        <tr><td>0.09</td><td>4.62</td><td>4.62</td></tr>
+                        <tr><td>−0.15</td><td>4.40</td><td>4.39</td></tr>
+                        <tr><td>−0.33</td><td>3.57</td><td>3.04</td></tr>
+                        <tr><td>0.25</td><td>3.11</td><td>3.72</td></tr>
+                      </tbody>
+                      <tfoot><tr><th scope="row">Weighted sum</th><td>0.2507</td><td>0.2994</td></tr></tfoot>
+                    </table>
+                  </figure>
+                </details>
+
+                <h4 id="repeat-comparison" data-step>Repeating the comparison with “raining”</h4>
+                <p>The model is still updating “an,” so its query stays the same, 1 and 2. This time it compares that query with the key for “raining.”</p>
+                <p>The first component of the temporary vector for “raining” comes from adding 0.14 from its embedding to −0.01 from the vector for position 2. That gives us 0.13.</p>
+                <table class="comparison-inputs" aria-label="The temporary vectors for “an” and “raining” at the start of layer 1">
+                  <thead><tr><th scope="col">Token</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">an</th><td>0.17</td><td>0.02</td><td>−0.10</td><td>−0.04</td><td>0.09</td><td>0.30</td></tr>
+                    <tr><th scope="row">raining</th><td>0.13</td><td>−0.02</td><td>0.20</td><td>0.12</td><td>−0.09</td><td>−0.30</td></tr>
+                  </tbody>
+                </table>
+                <p>The model applies the same key projection weights to the row for “raining” that it used for “It’s.” This time the pair is 0.10 and −0.04.</p>
+                <p>Multiplying down the columns gives us 0.10 and −0.08. Adding a negative number is the same as subtracting, so the sum is 0.10&nbsp;−&nbsp;0.08&nbsp;=&nbsp;0.02. Dividing by the square root of 2 gives “raining” a score of about 0.014.</p>
+                <p>The model makes the same comparison with the period, “Grab” and finally “an” itself. That gives us one score for each of the five tokens. I’ve shown them in story order so we can follow the math, but the model can calculate them all at once.</p>
+                <figure class="diagram" data-visual="repeat-step">
+                  <div class="stage">
+                    <h4 id="rain-comparison">Comparing “an” with “raining”</h4>
+                    <p>The query for “an” stays the same. This time, the model compares it with the key for “raining.”</p>
+                    <div class="pair-comparison">
+                      <table aria-label="Comparing the pair for “an” with the pair for “raining”">
+                        <thead><tr><td></td><th scope="col">First number</th><th scope="col">Second number</th></tr></thead>
+                        <tbody>
+                          <tr class="an"><th scope="row">an</th><td>1</td><td>2</td></tr>
+                          <tr class="rain"><th scope="row">raining</th><td>× 0.10</td><td>× (−0.04)</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row">Result</th><td>0.10</td><td>−0.08</td></tr></tfoot>
+                      </table>
+                      <div class="pair-sum"><small>Sum of the two products</small>0.10 − 0.08 = 0.02</div>
+                      <div class="calculation">
+                        <span><small>Sum</small>0.02</span> ÷ <span><small>Square root of 2</small>1.414</span> ≈ <b><small>Attention score</small>0.014</b>
+                      </div>
+                    </div>
+                  </div>
+                </figure>
+
+                <h4 id="scores-to-percentages" data-step>Turning five scores into percentages</h4>
+                <p>The model turns these five scores into percentages the same way it did for <a href="#next-token-probabilities">“raining” and “sunny.”</a> This time it’s dividing 100% among five rows in the story. Each percentage tells the model how much of that token’s value vector to use. The same percentage applies to all six weighted sums in that vector.</p>
+                <p>I can do that calculation on a scientific calculator. If I enter 0.601, the score for “It’s,” and press the e<sup>x</sup> button, I get about 1.82. I’ll round that to 1.8 to keep the math simple.</p>
+                <p>For “raining,” I enter 0.014 and press the same button. I get about 1.014, which rounds to 1.0. After doing the same for the other three tokens, I can add all five results together. That gives us 1.8 + 1.0 + 2.7 + 2.0 + 2.5 = 10.0.</p>
+                <p>Now we can find the percentage for “It’s.” Its part of the total is 1.8 out of 10.0. Dividing 1.8 by 10.0 gives us 0.18, or 18%.</p>
+                <p>For “raining,” the same division gives us 1.0 out of 10.0, or 10%. The model divides each of the other three results by the same total. The five attention weights add up to 100%.</p>
+                <figure class="diagram" data-visual="percentage-step">
+                  <div class="stage">
+                    <h4 id="rain-percentage">Finding each token’s percentage</h4>
+                    <p>The model applies e<sup>x</sup> to each score and divides each result by the sum of all five results. I’ve rounded the last column to one decimal place.</p>
+                    <div class="percentage-step">
+                      <table aria-label="Five scores for the row being updated, “an,” and the positive numbers used to find each percentage">
+                        <thead><tr><th scope="col">Token</th><th scope="col">Attention score</th><th scope="col">After e<sup>x</sup></th></tr></thead>
+                        <tbody>
+                          <tr class="its"><th scope="row">It’s</th><td>0.601</td><td>1.8</td></tr>
+                          <tr class="rain"><th scope="row">raining</th><td>0.014</td><td>1.0</td></tr>
+                          <tr><th scope="row" aria-label="Period">.</th><td>1.004</td><td>2.7</td></tr>
+                          <tr><th scope="row">Grab</th><td>0.707</td><td>2.0</td></tr>
+                          <tr><th scope="row">an</th><td>0.933</td><td>2.5</td></tr>
+                        </tbody>
+                        <tfoot><tr><th scope="row" colspan="2">Total</th><td>10.0</td></tr></tfoot>
+                      </table>
+                      <table class="share-calculations" aria-label="Dividing the first two results by the total">
+                        <thead><tr><th scope="col">Token</th><th scope="col">Part ÷ total</th><th scope="col">Attention weight</th></tr></thead>
+                        <tbody>
+                          <tr class="its"><th scope="row">It’s</th><td>1.8 ÷ 10.0</td><td>18%</td></tr>
+                          <tr class="rain"><th scope="row">raining</th><td>1.0 ÷ 10.0</td><td>10%</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </figure>
+                <details>
+                  <summary><span>What does the e<sup>x</sup> button do?</span></summary>
+                  <p>The letter <i>e</i> stands for a number that’s about 2.718. The button raises that number to the power of the score. A score of 0 gives 1, a score of 1 gives about 2.718 and a score of −1 gives about 0.368. Even a negative score gives a positive result.</p>
+                  <p>Taking e<sup>x</sup> for each score and then dividing each result by their total is called <strong>softmax</strong>. The model uses the unrounded numbers. For “It’s,” that works out to about 1.823 divided by 10.14, which rounds to 18%. For “raining,” it’s about 1.014 divided by 10.14, which rounds to 10%.</p>
+                </details>
+                <details>
+                  <summary>How does the model compare “an” with itself?</summary>
+                  <p>The model uses the same temporary vector for “an” on both sides of the comparison. The 12 query projection weights give it the pair [1,&nbsp;2]. The 12 key projection weights give it a different pair, about [0.32,&nbsp;0.50]. The last row shows what happens when the model compares those two pairs.</p>
+                  <figure class="diagram comparison-step">
+                    <table class="attention-scores">
+                      <caption>The model compares the query for “an,” <b>[1, 2]</b>, with each key below.</caption>
+                      <thead><tr><th scope="col">Token</th><th scope="col">Key</th><th scope="col">Attention score</th><th scope="col">Attention weight</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">It’s</th><td>[0.25, 0.30]</td><td>0.601</td><td>18%</td></tr>
+                        <tr><th scope="row">raining</th><td>[0.10, −0.04]</td><td>0.014</td><td>10%</td></tr>
+                        <tr><th scope="row" aria-label="Period">.</th><td>[0.42, 0.50]</td><td>1.004</td><td>27%</td></tr>
+                        <tr><th scope="row">Grab</th><td>[0.20, 0.40]</td><td>0.707</td><td>20%</td></tr>
+                        <tr><th scope="row">an</th><td>[0.32, 0.50]</td><td>0.933</td><td>25%</td></tr>
+                      </tbody>
+                    </table>
+                    <small>Pairs, scores and attention weights are rounded.</small>
+                  </figure>
+                </details>
+
+                <h4 id="applying-attention-weights" data-step>Adding up the five contributions</h4>
+                <p>How much does “It’s” add to the first component of “an”? We now have both numbers we need. The weighted sum for “It’s” is 0.10 and its attention weight is 18%, so its contribution is 0.10&nbsp;×&nbsp;18%&nbsp;=&nbsp;0.018.</p>
+                <p>The model does the same multiplication for “raining.” Its contribution is 0.40&nbsp;×&nbsp;10%&nbsp;=&nbsp;0.04.</p>
+                <p>Two tokens bring the total down. The period has a weighted sum of −0.10, so using 27% of it subtracts 0.027. “Grab” subtracts another 0.006.</p>
+                <p>Finally, “an” and “It’s” both have a weighted sum of 0.10. The model uses 25% of that sum for “an,” so it adds 0.025.</p>
+                <p>Attention adds up the five contributions to get an adjustment of +0.05. The model adds that adjustment to the first component of the temporary vector for “an,” taking it from 0.17 to 0.22.</p>
                 <figure class="diagram" data-visual="mix-step">
                   <div class="stage">
                     <h4 id="attention-contributions">Five contributions, one adjustment</h4>
-                    <p>In the rain story, “raining” adds 0.04 to the first component for “an.” The period subtracts 0.027.</p>
+                    <p>The model multiplies each token’s weighted sum by its attention weight. The five contributions add up to an adjustment of +0.05. The 0.040 for “raining” is the same as 0.04.</p>
                     <div class="mix-step">
                       <table class="math-table" aria-label="Contributions to the first adjustment for “an” in the rain story">
-                        <thead><tr><th scope="col">Token</th><th scope="col">Sum</th><td></td><th scope="col">Share</th><td></td><th scope="col">Contribution</th></tr></thead>
+                        <thead><tr><th scope="col">Token</th><th scope="col">Weighted Sum</th><td></td><th scope="col">Attention Weight</th><td></td><th scope="col">Contribution</th></tr></thead>
                         <tbody>
                           <tr><th scope="row">It’s</th><td>0.10</td><td>×</td><td>18%</td><td>=</td><td>0.018</td></tr>
                           <tr><th scope="row">raining</th><td>0.40</td><td>×</td><td>10%</td><td>=</td><td>0.040</td></tr>
@@ -335,54 +1122,51 @@
                           <tr><th scope="row">Grab</th><td>−0.03</td><td>×</td><td>20%</td><td>=</td><td>−0.006</td></tr>
                           <tr><th scope="row">an</th><td>0.10</td><td>×</td><td>25%</td><td>=</td><td>0.025</td></tr>
                         </tbody>
-                        <tfoot><tr><th scope="row" colspan="5">Total adjustment</th><td>+0.05</td></tr></tfoot>
+                        <tfoot><tr><th scope="row" colspan="5">Attention adjustment</th><td>+0.05</td></tr></tfoot>
                       </table>
-                      <div class="calculation">
-                        <span><small>Start</small>0.17</span> + <span><small>Adjustment</small>0.05</span> = <b><small>Result</small>0.22</b>
+                      <div class="residual">
+                        <div class="operation">The model adds it to the first component</div>
+                        <div class="calculation">
+                          <span><small>Start</small>0.17</span> + <span><small>Adjustment</small>0.05</span> = <b><small>New value</small>0.22</b>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </figure>
+                <p>So far, I’ve shown how the model uses the first component of each of the five value vectors to update the first component of the temporary vector for “an.” To update the second component, the model uses the second weighted sum from each value vector. It repeats this calculation for the remaining four components.</p>
+                <p>The attention weights stay the same throughout this update. For “raining,” that means the model uses 10% of each of the six weighted sums in its value vector.</p>
+                <p>What if I replace “raining” with “lunchtime”? The learned weights stay the same, but the second token has a different weighted sum and the model works out new percentages. This time the five contributions add up to −0.04. The temporary vector for “an” started with the same six numbers in both stories. After attention, its hidden state is different. The first component is now 0.22 in the rain story and 0.13 in the lunch story.</p>
+                <details id="raining-weights">
+                  <summary>How did the model actually split the 100% when updating “raining”?</summary>
+                  <p>Earlier I split 100% evenly between “It’s” and “raining” for practice. Now we can use the same steps we just followed for “an” to work out the model’s split.</p>
+                  <p>To update “raining,” the model uses the six components of its temporary vector to make a new query. The same query projection weights that gave us 1 and 2 for “an” give us −0.22 and −1.36 for “raining.” The keys for “It’s” and “raining” stay the same.</p>
+                  <p>Comparing that query with the key for “It’s” gives a score of about −0.327. Comparing it with the key for “raining” gives about 0.023. Using the e<sup>x</sup> button gives us about 0.72 and 1.02. Together they add up to 1.74.</p>
+                  <p>Dividing each part by 1.74 gives us about 41% for “It’s” and 59% for “raining.” When we updated “an,” those same tokens got 18% and 10%. The row we were updating changed, and so did the set of tokens it could use.</p>
+                </details>
                 <details>
                   <summary>How does attention decide what to include?</summary>
-                  <p>During training, the program can process all seven positions at once because a <strong>causal mask</strong> keeps each position from seeing what comes next. At “Grab” the model can use the first four tokens, and at “an” it can use the first five. Neither position can see “umbrella.”</p>
-                  <p>One set of attention calculations is called a <strong>head</strong>. It produces three vectors at each position. The <strong>query</strong> describes what to look for, and the <strong>key</strong> is the vector to compare it with. The model compares the query for “an” with each of the five keys it can see. It scales the results, then uses a function called softmax to turn them into percentage shares.</p>
-                  <p>The third vector, the <strong>value</strong>, holds the information to mix. The weighted sum of 0.40 for “raining” is one component of that vector. In the diagram, a thicker line represents a larger share. To find the contribution to the first component, the model also needs the weighted sum for that row.</p>
-                  <figure class="diagram attention">
-                    <figcaption>Each token’s share of the mix for “an”</figcaption>
-                    <div>
-                      <span>It’s<small>18%</small></span>
-                      <span>raining<small>10%</small></span>
-                      <span>.<small>27%</small></span>
-                      <span>Grab<small>20%</small></span>
-                      <span>an<small>25%</small></span>
-                    </div>
-                    <svg viewBox="0 0 500 94" aria-hidden="true" fill="none" stroke="#72dbff">
-                      <path d="M50 0 Q250 62 450 90" stroke-width="4.6" />
-                      <path d="M150 0 Q300 62 450 90" stroke-width="3" />
-                      <path d="M250 0 Q350 62 450 90" stroke-width="6.4" />
-                      <path d="M350 0 Q400 62 450 90" stroke-width="5" />
-                      <path d="M450 0 V90" stroke-width="6" />
-                    </svg>
-                    <span>Shares for “an”</span>
-                  </figure>
-                  <p>The example follows one entry in one head and uses its sum directly as the adjustment. A typical Transformer combines the results from several heads using more learned weights.</p>
+                  <p>A <strong>causal mask</strong> keeps each position from seeing what comes next. At “Grab” the model can use the first four tokens, and at “an” it can use the first five. Neither position can see “umbrella.”</p>
+                  <p>One set of attention calculations is called a <strong>head</strong>. It uses three sets of learned weights to make a query, a key and a value vector from each token’s temporary vector. Here the query for “an” is [1,&nbsp;2] and the key for “raining” is [0.10,&nbsp;−0.04].</p>
+                  <p>For “an,” the model compares one query with five keys. It multiplies matching components and adds the products, then divides each sum by the square root of the number of components in a key. Each key here has two components, so the attention score for “raining” is 0.02 divided by the square root of 2, or about 0.014.</p>
+                  <p>A function called <strong>softmax</strong> turns the five scores into attention weights that add up to 1, or 100%. A higher score gives that token a larger percentage of its weighted sum to contribute.</p>
+                  <p>The value vector holds the information to mix. For “raining,” the first column of value projection weights gave us 0.40. The model multiplies every component of that value vector by the 10% attention weight that “an” gives “raining.”</p>
+                  <p>Our example uses the result from one head directly as the adjustment. A typical Transformer has several heads, each with its own attention weights. The model combines their results using another set of learned weights.</p>
                 </details>
               </section>
 
               <h4 id="feed-forward" data-step>How layer 1 finishes updating “an”</h4>
-              <p>Attention has brought clues from the other tokens into the row for “an,” so the second part of layer 1 can work on that row alone. This <strong>feed-forward network</strong> looks for patterns in each updated row and calculates another adjustment for each of its six components. “Feed-forward” means the numbers move through the network in one direction, from inputs to outputs.</p>
-              <p>Back in the rain story, the updated vector for “an” reads 0.22, 0.04, −0.06, −0.08, 0.10 and 0.28. To calculate how much to add to 0.22, the network starts with a weighted sum of all six values.</p>
-              <p>The network uses its own weights. Where attention multiplied the first input by 1.20, the feed-forward network uses 0.50, so 0.22 contributes 0.11 to the sum.</p>
+              <p>After the first update, the first component of the temporary vector for “an” happens to be 0.22, just as it was for <a href="#finishing-its">“It’s.”</a> Will the feed-forward network calculate the same adjustment of −0.08?</p>
+              <p>The other five components matter too. In the rain story the updated temporary vector for “an” is 0.22, 0.04, −0.06, −0.08, 0.10 and 0.28. The network starts with the same six feed-forward weights it used for “It’s,” this time with the numbers for “an.”</p>
+              <p>The first multiplication still gives 0.22&nbsp;×&nbsp;0.50&nbsp;=&nbsp;0.11. The second gives 0.04&nbsp;×&nbsp;1.00&nbsp;=&nbsp;0.04, compared with 0.03 for “It’s.”</p>
               <p>The six results add up to 0.06. The network keeps positive sums and replaces negative ones with zero, so some patterns affect the result while others contribute nothing. Since 0.06 is positive, the network multiplies it by one more weight, −0.50.</p>
-              <p>Multiplying 0.06 by −0.50 gives −0.03. The layer adds that adjustment to the 0.22 from attention, bringing the first value down to 0.19. In a larger network, many calculations like this one can contribute to a single adjustment.</p>
+              <p>The feed-forward network calculates an adjustment of 0.06&nbsp;×&nbsp;(−0.50)&nbsp;=&nbsp;−0.03. The model adds that adjustment to 0.22, bringing the first component down to 0.19. In a larger network, many calculations like this one can contribute to a single adjustment.</p>
               <figure class="diagram" data-visual="layer-step">
                 <div class="stage">
                   <h4 id="feed-forward-calculation">How the feed-forward network works</h4>
-                  <p>The network uses all six values in the updated vector for “an” to calculate how much to add to the first one.</p>
+                  <p>The network uses all six components of the updated temporary vector for “an” to calculate how much to add to the first one.</p>
                   <div class="layer-step">
                     <table class="math-table" aria-label="A calculation in the feed-forward network">
-                      <thead><tr><th scope="col">Input</th><td></td><th scope="col">Weight</th><td></td><th scope="col">Result</th></tr></thead>
+                      <thead><tr><th scope="col">Input</th><td></td><th scope="col">Learned Weight</th><td></td><th scope="col">Result</th></tr></thead>
                       <tbody>
                         <tr><td>0.22</td><td>×</td><td>0.50</td><td>=</td><td>0.11</td></tr>
                         <tr><td>0.04</td><td>×</td><td>1.00</td><td>=</td><td>0.04</td></tr>
@@ -393,18 +1177,21 @@
                       </tbody>
                       <tfoot><tr><th scope="row" colspan="4">Sum</th><td>0.06</td></tr></tfoot>
                     </table>
-                    <div class="output-weight">0.06 × (−0.50) = −0.03</div>
-                    <div class="calculation">
-                      <span><small>After attention</small>0.22</span> − <span><small>Decrease</small>0.03</span> = <b><small>Result</small>0.19</b>
+                    <div class="output-weight"><small>Feed-forward adjustment</small>0.06 × (−0.50) = −0.03</div>
+                    <div class="residual">
+                      <div class="operation">The model adds it to the first component</div>
+                      <div class="calculation">
+                        <span><small>Start</small>0.22</span> + <span><small>Adjustment</small>(−0.03)</span> = <b><small>New value</small>0.19</b>
+                      </div>
                     </div>
                   </div>
                 </div>
               </figure>
 
               <h4 id="next-layer" data-step>What layer 2 receives</h4>
-              <p>Layer 1 has now updated each component of the vector for “an” twice, first with attention and then with the feed-forward network. The first value went from 0.17 to 0.22 and then to 0.19. The full vector going into layer 2 is 0.19, 0.06, −0.08, −0.05, 0.07 and 0.34.</p>
-              <p>Layer 1 passes the whole sheet to layer 2, including the updated rows for the other four tokens. By now, even the row for “Grab” can carry a clue about the weather. Layer 2 can build on those connections as it repeats both calculations with its own weights.</p>
-              <p>Layer 2 passes its updated sheet to layer 3. Throughout the prediction, the temporary vectors change while the weights stay fixed.</p>
+              <p>Layer 1 has now updated each component of the temporary vector for “an” twice. The first component started at 0.17, went up to 0.22, then came down to 0.19. The full vector going into layer 2 is 0.19, 0.06, −0.08, −0.05, 0.07 and 0.34.</p>
+              <p>Layer 1 passes the whole sheet to layer 2, including the updated rows for the other four tokens. By now, even the row for “Grab” can carry a clue about the weather. Layer 2 uses its own learned weights to make new pairs of numbers from the updated rows. It compares those pairs to get scores, then turns the scores into attention weights for each token.</p>
+              <p>Once layer 2 has updated each temporary vector twice, it passes the sheet to layer 3. Throughout the prediction, the temporary vectors change while the learned weights stay fixed.</p>
               <figure class="diagram" data-visual="layer-sheets">
                 <div class="stage layer-example">
                   <h4 id="layer-handoff">From layer 1 to layer 2</h4>
@@ -413,15 +1200,15 @@
                       <svg viewBox="0 0 20 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10 2v43m-8-8 8 8 8-8"/>
                       </svg>
-                      <div>Attention <b>0.17 + 0.05 = 0.22</b></div>
-                      <div>Feed-forward <b>0.22 − 0.03 = 0.19</b></div>
+                      <div>First update <b>0.17 + 0.05 = 0.22</b></div>
+                      <div>Second update <b>0.22 + (−0.03) = 0.19</b></div>
                     </div>
                     <div class="token-sheet">
                       <table>
                         <caption>Layer 1’s results go to layer 2</caption>
                         <thead><tr><th scope="col" aria-label="Token number"><span>Token </span>#</th><th scope="col">Text</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th></tr></thead>
                         <tbody>
-                          <tr><td>1</td><th scope="row">It’s</th><td>0.10</td><td>0.07</td><td>−0.03</td><td>0.04</td><td>0.08</td><td>0.16</td></tr>
+                          <tr><td>1</td><th scope="row">It’s</th><td>0.14</td><td>0.24</td><td>−0.02</td><td>0.28</td><td>−0.06</td><td>0.31</td></tr>
                           <tr><td>2</td><th scope="row">raining</th><td>0.23</td><td>−0.08</td><td>0.29</td><td>0.15</td><td>−0.11</td><td>−0.26</td></tr>
                           <tr><td>3</td><th scope="row">.</th><td>−0.06</td><td>0.19</td><td>0.05</td><td>0.02</td><td>0.12</td><td>0.09</td></tr>
                           <tr><td>4</td><th scope="row">Grab</th><td>−0.02</td><td>0.21</td><td>0.14</td><td>0.10</td><td>0.03</td><td>0.11</td></tr>
@@ -435,25 +1222,28 @@
               <details>
                 <summary>Which parts of the design can vary?</summary>
                 <p>Before training, the designers choose how many layers to use, how many components to keep in each vector and how many different mixes each layer can calculate at once. The sample model learns to predict each token from the ones that came before it, a task called <strong>causal language modeling</strong>.</p>
-                <p>The sample model adds each adjustment back to the vector it started with. This is called a <strong>residual connection</strong>. A feed-forward network can expand a vector, apply a rule that keeps some results and suppresses others, then bring it back to the original width. The rule in this example that keeps positive numbers and replaces negative ones with zero is called <strong>ReLU</strong>. Another calculation, called normalization, can keep the numbers on a manageable scale.</p>
+                <p>A feed-forward network can expand a vector, apply a rule that keeps some results and suppresses others, then bring it back to the original width. That gives the model one adjustment to add to each component of the temporary vector. The rule in this example that keeps positive numbers and replaces negative ones with zero is called <strong>ReLU</strong>. Another calculation, called normalization, can keep the numbers on a manageable scale.</p>
                 <p>The rows in the sample model’s position table are called learned positional embeddings. Other models use a technique called rotary position embeddings to keep track of word order.</p>
                 <p>Some large language models use context without attention. For example, <a href="https://arxiv.org/abs/2312.00752">Mamba</a> carries information from one token to the next in a set of numbers it updates as it reads.</p>
               </details>
 
               <section id="prediction" class="topic">
-                <h3 data-step>How good was the prediction?</h3>
-                <p>After three Transformer layers, the model uses the updated row for “Grab” to predict the fifth token and the row for “an” to predict the sixth. The six components in the row for “an” can now carry clues from all five tokens in “It’s raining. Grab an.”</p>
-                <p>The model turns those six numbers into a prediction with a separate <strong>output layer</strong>. In the sample model, this layer has a set of six weights for each token in the vocabulary.</p>
-                <p>For “umbrella,” the model multiplies the six components in the row for “an” by the six weights for “umbrella” and adds the results. That weighted sum is the score for “umbrella” as the next token. The model does the same calculation with the weights for “apple” and every other token in its vocabulary.</p>
-                <p>The model turns those scores into <strong>probabilities</strong> that add up to 100%. Early in training, “apple” leads at 12% and “umbrella” gets 3%. The remaining 85% is spread across many tokens, each less likely than “apple.”</p>
-                <p>“Grab an apple” would have worked nicely in the lunch story, but the rain story says “umbrella.” The model could put “umbrella” in second place with a 3% chance or a 49% chance. Checking only which word won would miss the difference.</p>
-                <p>The training program measures how far off the prediction was with a penalty called <strong>loss</strong>. The lower the probability the model assigns to the token that actually comes next, the higher the loss. A 3% chance for “umbrella” carries a much larger penalty than a 49% chance.</p>
+                <h3 data-step>How well did the model predict “umbrella”?</h3>
+                <p>For the first prediction, the output layer had just the row for “It’s” to work with. This time it gets the temporary vector for “an” from layer 3. Its six components can now carry clues from all five tokens in “It’s raining. Grab an.”</p>
+                <p>The output layer uses its six weights for “umbrella” to calculate a score from that row. It repeats the calculation for “apple” and every other token in the vocabulary, then turns the scores into probabilities.</p>
+                <p>Early in training, “apple” leads at 12% and “umbrella” gets 3%. The remaining 85% is spread across many tokens, each less likely than “apple.”</p>
+                <p>“Grab an apple” would have worked nicely in the lunch story, but the rain story says “umbrella.” The training program checks the 3% for “umbrella” just as it checked the 20% for “raining.” The smaller probability means a larger loss, about 3.51 compared with 1.61 for “raining.”</p>
+                <p>Why check the probability instead of just looking at which word won? “Umbrella” could come in second with a 3% chance or a 49% chance. At 49% the loss would be just 0.71, even if “apple” still came in first.</p>
                 <figure class="diagram" data-visual="score-step">
                   <div class="stage">
                     <h4 id="prediction-probabilities">What comes after “Grab an”?</h4>
                     <p>Early in training, the model still favors “apple” even with “raining” in the story.</p>
                     <div class="score-step">
-                      <div>It’s raining. Grab an …</div>
+                      <div class="rain-clue">
+                        <img src="images/rain-cloud.svg" alt="" width="108" height="90" />
+                        <span>It’s raining.<br />Grab an …</span>
+                        <img src="images/umbrella.svg" alt="" width="100" height="90" />
+                      </div>
                       <div class="odds">
                         <div>apple <span>12%</span><i style="--amount: 12%"></i></div>
                         <div class="chosen">umbrella <span>3%</span><i style="--amount: 3%"></i></div>
@@ -469,6 +1259,32 @@
                   <p>For the token that came next, the <strong>cross-entropy loss</strong> is the negative natural logarithm of its probability. At 3% the loss is about 3.51, while at 49% it would be about 0.71. A typical training run averages the losses across the positions it’s scoring.</p>
                 </details>
               </section>
+
+              <h4 id="parallel-predictions" data-step>How the model makes six predictions at once</h4>
+              <p>I’ve followed one prediction at a time. The training program already has the entire story, so the model can work on all six at once. It doesn’t have to wait for its prediction after “It’s” to find out that the second token is “raining.”</p>
+              <p>Layer 1 starts with the temporary vectors for all six input positions. It updates each row using only that row and the ones before it. At the end of layer 1 the model has six updated rows. It hasn’t made any next-token predictions yet.</p>
+              <p>Layer 2 takes all six rows from layer 1 and updates them again. Layer 3 does the same with the results from layer 2. At every layer, the row for “It’s” can use only itself, even while the model is working on the row for “raining.”</p>
+              <p>After layer 3, the output layer uses each row to score the vocabulary. The training program checks each prediction against the next token in the story. It averages the six losses before it changes any learned weights.</p>
+              <figure class="diagram" data-visual="parallel-pass">
+                <div class="stage">
+                  <h4 id="parallel-rows">Six rows through three layers</h4>
+                  <p>Each layer updates all six rows in parallel. Each group of six marks represents an updated vector. The last column shows the answer in the story.</p>
+                  <div class="parallel-pass">
+                    <table aria-label="Six rows updated in parallel through three layers, followed by the next token in the training text">
+                      <thead><tr><th scope="col">Input row</th><th scope="col">Layer 1</th><th scope="col">Layer 2</th><th scope="col">Layer 3</th><th scope="col">Answer</th></tr></thead>
+                      <tbody>
+                        <tr class="its"><th scope="row">It’s</th><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td>raining</td></tr>
+                        <tr class="rain"><th scope="row">raining</th><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td>.</td></tr>
+                        <tr class="period"><th scope="row">.</th><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td>Grab</td></tr>
+                        <tr class="grab"><th scope="row">Grab</th><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td>an</td></tr>
+                        <tr class="an"><th scope="row">an</th><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td>umbrella</td></tr>
+                        <tr class="umbrella"><th scope="row">umbrella</th><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td aria-label="Updated vector"></td><td>.</td></tr>
+                      </tbody>
+                    </table>
+                    <small>The output layer scores possible next tokens for every row after layer 3.</small>
+                  </div>
+                </div>
+              </figure>
             </div>
             <figure class="diagram architecture">
               <figcaption>Inside the Transformer during training</figcaption>
@@ -486,13 +1302,13 @@
         <section id="update" class="topic illustrated">
           <div class="explanation">
             <div>
-              <h3>How a prediction changes the model</h3>
-              <p>Earlier, layer 1 multiplied the first component of the temporary vector for “an” by a weight of 1.20. That gave us 0.17&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.204, one of the six results in the <a href="#layer-weights">weighted sum for “an.”</a> Would raising that weight a little have helped the model predict “umbrella”?</p>
-              <p>To find out, the training program starts with the loss for “umbrella” and works backward through the calculations that led to the prediction. It uses this process, called <strong>backpropagation</strong>, to estimate how much the loss would go up or down if it increased any one weight a little. Since layer 1 used the weight of 1.20 for all five tokens, the program accounts for all five uses.</p>
-              <p>The program uses that feedback to nudge some weights up and others down. Since large changes could undo useful patterns, a setting called the <strong>learning rate</strong> controls the size of the adjustment. One round of predicting, checking and updating is a <strong>training step</strong>. The table shows how one weight in each of the three Transformer layers changes during that step.</p>
+              <h3>How six predictions change the model</h3>
+              <p>Layer 1 used the same <a href="#layer-weights">learned weight of 1.20</a> for both “It’s” and “an.” For “an,” that gave us 0.17&nbsp;×&nbsp;1.20&nbsp;=&nbsp;0.204. What if raising that weight helps with one prediction and hurts another?</p>
+              <p>The training program works backward from the average loss through the calculations that produced it. This is called <strong>backpropagation</strong>. It helps the program estimate how much the average loss would change if it increased any one weight a little. It accounts for every use of that weight, including all five rows that contributed to the prediction after “an.”</p>
+              <p>The program uses that feedback to nudge some learned weights up and others down. Since large changes could undo useful patterns, a setting called the <strong>learning rate</strong> controls the size of the adjustment. One round of predicting, checking and updating is a <strong>training step</strong>. The table shows how one learned weight in each of the three Transformer layers changes during that step.</p>
             </div>
             <figure class="diagram network">
-              <figcaption>One weight from each Transformer layer</figcaption>
+              <figcaption>One learned weight from each Transformer layer</figcaption>
               <div id="layers" aria-hidden="true"></div>
               <table>
                 <thead><tr><th scope="col">Update</th><th scope="col">Layer 1</th><th scope="col">Layer 2</th><th scope="col">Layer 3</th></tr></thead>
@@ -503,16 +1319,16 @@
               </table>
             </figure>
             <div>
-              <p>In this example, a slightly higher weight would have reduced the loss for “umbrella,” so the program raises the weight from 1.20 to 1.21. With the same first component value of 0.17 for “an,” that component would now contribute 0.17&nbsp;×&nbsp;1.21&nbsp;=&nbsp;0.2057 to the weighted sum. The model keeps the new weight for the next passage.</p>
-              <p>How much did that help? The model has to make the prediction again using all the updated weights. In this example, “apple” still leads at 11%, but “umbrella” has gone from 3% to 7%. The loss went down even though the top choice stayed the same.</p>
+              <p>In this example, a slightly higher weight would have reduced the average loss, so the program raises it from 1.20 to 1.21. Holding the first component of “an” at 0.17, it would now contribute 0.17&nbsp;×&nbsp;1.21&nbsp;=&nbsp;0.2057 to the weighted sum. The model keeps the new weight for the next passage.</p>
+              <p>How much did that help? The model has to make the prediction again with all the changes from that training step. As it does, it recalculates the attention weights for the rain story. In this example, “apple” still leads at 11%, but “umbrella” has gone from 3% to 7%. The loss went down even though the top choice stayed the same.</p>
             </div>
           </div>
           <details>
-            <summary>Where do the weight changes come from?</summary>
+            <summary>How does the program decide how much to change a learned weight?</summary>
             <p>The <strong>gradient</strong> tells the program how quickly the loss changes as it varies a weight. In this example, backpropagation gives a gradient of −0.50 for the weight of 1.20 in layer 1. With a learning rate of 0.02, a simple training rule called gradient descent subtracts 0.02 × (−0.50) from the weight. Subtracting a negative number increases the weight by 0.01, from 1.20 to 1.21.</p>
             <p>It’s easiest to see where a gradient comes from with a weight in the output layer, separate from the three in the table. The model uses a function called softmax to turn the next-token scores into probabilities. The training program uses a penalty called cross-entropy loss to measure how far off the prediction was. With that combination, the gradient for the score of the actual next token is its probability minus 1. For “umbrella,” that’s 0.03 − 1 = −0.97.</p>
             <p>If a weight contributes to that score by multiplying an input of 0.5, its gradient here is −0.97 × 0.5 = −0.485. The negative sign means a small increase in the weight would reduce the loss. Backpropagation uses the chain rule from calculus to carry this information through earlier layers.</p>
-            <p>The rule that turns gradients into updates is called an <strong>optimizer</strong>. Using gradient descent with the same learning rate of 0.02 increases this output weight by 0.0097. Optimizers such as Adam also track recent gradients to adjust the size of each update.</p>
+            <p>The rule that turns gradients into updates is called an <strong>optimizer</strong>. If the program trained on that one prediction alone, gradient descent with a learning rate of 0.02 would increase this output weight by 0.0097. For the whole story, it uses the average gradient across all six predictions. Optimizers such as Adam also track recent gradients to adjust the size of each update.</p>
             <p>The 7% in this example illustrates one possible result. It can’t be calculated from the change to a single weight. At 7%, the loss for “umbrella” drops from about 3.51 to 2.66. Other predictions can get worse even when the average loss goes down.</p>
           </details>
         </section>
@@ -554,7 +1370,8 @@
               <p>Each time the sample model reads the rain story, it processes another seven tokens. Training can change the value of every parameter in the model without adding a single new one.</p>
               <p>The B in 30B stands for billion, so a 30B model has roughly 30 billion parameters. How many of those are in the embedding table?</p>
               <p>One real example is Qwen3-30B-A3B. It has about 30.5 billion parameters, and its token embedding table has 151,936 rows with 2,048 numbers in each row. That works out to about 311 million parameters, or just 1% of the total.</p>
-              <p>The sample model has one feed-forward network in each layer. Qwen3-30B-A3B has 128 of them, called <strong>experts</strong>, in each of its 48 layers. Each expert has its own weights, and together they account for about 95% of the total.</p>
+              <p>The sample model has one feed-forward network in each layer. Qwen3-30B-A3B has 128 of them, called <strong>experts</strong>, in each of its 48 layers. Each expert has its own learned weights, and together they account for about 95% of the total.</p>
+              <p>The table counts the parameters the model stores. That includes the learned weights it uses to compare tokens. The attention weights it calculates for a particular passage don’t count toward the 30 billion.</p>
             </div>
             <figure class="data parameter-counts">
               <figcaption>Where Qwen3-30B-A3B stores its parameters</figcaption>
@@ -562,7 +1379,7 @@
                 <thead><tr><th scope="col">Part of the model</th><th scope="col">Parameters</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">Token embeddings<small>Give each token its starting numbers</small></th><td>311 million</td></tr>
-                  <tr><th scope="row">Attention weights<small>Mix information from different tokens</small></th><td>906 million</td></tr>
+                  <tr><th scope="row">Learned attention parameters<small>Compare tokens and mix information from their vectors</small></th><td>906 million</td></tr>
                   <tr><th scope="row">Routers<small>Choose which experts to use</small></th><td>12.6 million</td></tr>
                   <tr><th scope="row">Feed-forward experts<small>Process the numbers at each position</small></th><td>29 billion</td></tr>
                   <tr><th scope="row">Normalization weights<small>Adjust the scale of the numbers</small></th><td>211,000</td></tr>
@@ -582,12 +1399,12 @@
           <div class="explanation">
             <div>
               <h3>Why training gets expensive</h3>
-              <p>Two models can process the same amount of text and do very different amounts of work. The calculator uses a simpler design than Qwen’s, with one feed-forward network per layer. Every token goes through the same networks, so using twice as many weights per token roughly doubles the number of calculations.</p>
-              <p>The calculator starts with a model that uses one billion weights per token. With 100,000 tokens in each batch, it processes 10 billion tokens in 100,000 steps. Doubling both the batch size and the number of steps gives the model four times as much text. If the model also uses twice as many weights, training takes about eight times the work.</p>
+              <p>Two models can process the same amount of text and do very different amounts of work. The calculator uses a simpler design than Qwen’s, with one feed-forward network per layer. Every token goes through the same networks, so using twice as many learned weights per token roughly doubles the number of calculations.</p>
+              <p>The calculator starts with a model that uses one billion learned weights per token. With 100,000 tokens in each batch, it processes 10 billion tokens in 100,000 steps. Doubling both the batch size and the number of steps gives the model four times as much text. If the model also uses twice as many weights, training takes about eight times the work.</p>
             </div>
             <form id="compare" aria-label="Compare training runs" hidden>
               <div class="settings">
-                <label>Weights used per token
+                <label>Learned weights per token
                   <select id="weights">
                     <option value="1">1 billion</option>
                     <option value="2">2 billion</option>
@@ -620,7 +1437,7 @@
           </div>
           <details>
             <summary>What does the estimate include?</summary>
-            <p>The calculator assumes a <strong>dense Transformer</strong>, which uses all its main weights for every token. For this model, the parameter count is roughly the number of weights. The calculator estimates the number of arithmetic operations in a training run using the formula <strong>6 × parameter count × tokens processed</strong>.</p>
+            <p>The calculator assumes a <strong>dense Transformer</strong>, which uses all its main learned weights for every token. The calculator estimates the number of arithmetic operations in a training run using the formula 6 × parameter count × tokens processed.</p>
             <p>The factor of six covers making predictions (the forward pass) and tracing the loss back through the model (the more expensive backward pass). The calculator compares each run with the starting run and leaves out extra costs such as attention over very long passages. Time and cost also depend on the hardware and how efficiently it’s used.</p>
           </details>
         </section>
@@ -628,7 +1445,7 @@
         <section id="testing" class="topic">
           <h3>Does it work on new text?</h3>
           <p>Another 100,000 steps might help the model finish the rain story, but how well would it handle a sentence it’s never seen? To find out, teams set aside some writing before training starts.</p>
-          <p>One of those passages might say “The rain filled the bucket.” The program checks the probability the model gave “bucket” after “The rain filled the …” and calculates the loss the same way it did during training. This time the weights stay fixed.</p>
+          <p>One of those passages might say “The rain filled the bucket.” The program checks the probability the model gave “bucket” after “The rain filled the …” and calculates the loss the same way it did during training. This time the learned weights stay fixed.</p>
           <p>“Gutter” would have made sense too, so one sentence is a pretty limited test. A drop in average loss across many unseen passages is better evidence that the model is learning patterns it can use elsewhere.</p>
           <details>
             <summary>How do teams decide when to stop training?</summary>
@@ -642,7 +1459,7 @@
           <p>A model can do well on that test and still make a lousy assistant. In a list of questions about a trail, “How long is the trail?” might come right after “What should I take on my walk?” That’s a perfectly good prediction for a list, but it doesn’t help me decide what to take.</p>
           <p>To teach the model how to reply, teams can train it on examples of conversations. A person might ask what to pack for lunch and an assistant might suggest a sandwich and an apple. The model uses the question to predict the first token of the reply. For each prediction after that, it can also use the part of the reply that came before it.</p>
           <p>The training program checks those predictions against the assistant’s reply. During this extra training, called <strong>fine-tuning</strong>, the model gets practice giving someone a useful answer. Teams can also use feedback about which replies people prefer.</p>
-          <p>By the end of training, the <a href="#update">three weights in the training step example</a> have changed many more times. In the sample model, they end up at −0.21, +0.36 and +0.17. The team saves all the trained weights along with the model’s architecture and tokenizer so the model can answer new questions.</p>
+          <p>By the end of training, the <a href="#update">three learned weights in the training step example</a> have changed many more times. In the sample model, they end up at −0.21, +0.36 and +0.17. The team saves all the learned weights along with the model’s architecture and tokenizer so the model can answer new questions.</p>
           <details>
             <summary>How does the model know whose turn it is?</summary>
             <p>In <strong>supervised fine-tuning</strong>, a chat template adds markers that identify who wrote each message. A common setup gives the model the user’s question as context while counting only the assistant’s tokens toward the loss. When the model sees the marker for the assistant’s turn in a new conversation, it’s had practice predicting what comes next.</p>
@@ -659,20 +1476,20 @@
               <p>Training can teach a model the connection between rain and umbrellas, but it can’t tell the model whether it’s raining where I am right now. I include that detail in my <strong>prompt</strong>, the message I send to the chatbot. In this case, I type “It’s raining. What should I take on my walk?”</p>
               <p>I could type that question in one chat app on my phone and a different one on my laptop. Both apps can send my message to the same <strong>model server</strong>, the software that runs the model and sends back a reply.</p>
               <p>In this example, the server uses the model’s tokenizer to split my question into eleven tokens. Since “raining” still has ID 805, the model looks up the numbers it learned for that token in row 805.</p>
-              <p>Using the trained model to generate a reply is called <strong>inference</strong>. The same Transformer predicts what comes next, but this time there’s no answer to check against. Each prediction helps build the reply while the model’s <strong>weights</strong> stay fixed.</p>
+              <p>Using the trained model to generate a reply is called <strong>inference</strong>. The same Transformer predicts what comes next, but this time there’s no answer to check against. The model’s <strong>learned weights</strong> stay fixed throughout the reply.</p>
             </div>
             <figure class="diagram prompt">
               <figcaption>My question in eleven tokens</figcaption>
               <div class="pieces">
                 <span>It’s<small>42</small></span> <span class="key">raining<small>805</small></span> <span>.<small>9</small></span> <span>What<small>26</small></span> <span>should<small>113</small></span> <span>I<small>7</small></span> <span>take<small>81</small></span> <span>on<small>51</small></span> <span>my<small>30</small></span> <span class="key">walk<small>677</small></span> <span>?<small>12</small></span>
               </div>
-              <div class="fixed">Three of the trained weights</div>
+              <div class="fixed">Three of the learned weights</div>
               <div class="vector"><span>−0.21</span> <span>+0.36</span> <span>+0.17</span></div>
             </figure>
             <div>
               <p>On its own, “What should I take?” could be about packing for a trip or choosing a class, but “raining” and “walk” narrow it down. Those two clues are part of the model’s <strong>context</strong>, the text it has to work with when it makes a prediction.</p>
-              <p>The model looks up the embedding for each token and adds the numbers for its position. If I write out the vectors for my question on a sheet of paper, I’ve got eleven rows this time, still with six values per vector.</p>
-              <p>As the model passes those rows through its layers, attention lets “raining” and “walk” influence the prediction at the end of my question, just as “raining” could influence the prediction after “Grab an.”</p>
+              <p>The model looks up the embedding for each token and adds the numbers for its position. If I write out the resulting temporary vectors, or initial hidden states, on a sheet of paper, I’ve got eleven rows this time, still with six components per vector.</p>
+              <p>As each layer updates the row for the question mark, it calculates attention weights across all eleven tokens, including the question mark itself. That’s how “raining” and “walk” can influence the prediction at the end of my question, just as “raining” could influence the prediction after “Grab an.”</p>
             </div>
           </div>
           <details>
@@ -712,7 +1529,7 @@
           <div class="explanation">
             <div>
               <h3>Building the reply</h3>
-              <p>Once the server adds “Take” to the context, the model has both my question and the start of its own answer. It uses the same layers and weights to predict what comes after “Take,” giving “an” the best chance at 53%.</p>
+              <p>Once the server adds “Take” to the context, the model has both my question and the start of its own answer. It uses the same learned weights, but now it calculates attention weights for “Take” across all twelve tokens. The model gives “an” the best chance of coming next at 53%.</p>
               <p>The server adds “an,” bringing the reply to “Take an.” The model is predicting what comes after “an” again, just as it did in the training story. This time the context includes my whole question about walking in the rain. With those clues, the model gives “umbrella” an 84% chance of coming next. If the server had chosen “a” instead of “an,” the next word might have been “raincoat.”</p>
             </div>
             <figure class="data reply">
@@ -730,13 +1547,13 @@
             </figure>
             <div>
               <p>The model makes a fresh prediction for each row, even the one with the period. “Take an umbrella” could continue with “and a jacket,” but here the period wins. The model could still start another sentence, so the server checks the next prediction and gets a token that signals the end of the reply.</p>
-              <p>The server uses the tokenizer to turn the four IDs before that signal back into text and sends it to the chat app. On my screen, I see <strong>“Take an umbrella.”</strong></p>
+              <p>The server uses the tokenizer to turn the four IDs before that signal back into text and sends it to the chat app. On my screen, I see “Take an umbrella.”</p>
             </div>
           </div>
           <details>
             <summary>Does the model reread the whole question each time?</summary>
-            <p>The model can reuse much of the work it did on the question. In each layer, it saves two sets of numbers for each earlier token. Attention uses the <strong>key</strong> to work out that token’s share of the mix and the <strong>value</strong> to supply the information to mix. Together, those saved keys and values make up the <strong>key-value cache</strong>.</p>
-            <p>When the server adds “Take,” the model calculates a new vector called a <strong>query</strong> that describes what to look for. Attention compares it with the saved keys and the key for “Take.” The model also saves the key and value for “Take” so it can reuse them on the next pass.</p>
+            <p>The model can reuse much of the work it did on the question. In our example, each layer saves a key and a value vector for each token. The <strong>key</strong> lets the model compare tokens. The <strong>value vector</strong> contains the six weighted sums that token can contribute. Together, those saved keys and values make up the <strong>key-value cache</strong>.</p>
+            <p>When the server adds “Take,” each layer calculates a vector called a <strong>query</strong> that describes what to look for. It compares that query with the eleven saved keys and the key for “Take” to calculate twelve attention weights. It uses those weights to combine the twelve value vectors and saves the new key and value for the next pass.</p>
           </details>
           <details>
             <summary>How likely is the reply to start with “Take an umbrella”?</summary>
@@ -754,10 +1571,10 @@
           <h3>What if it’s sunny instead?</h3>
           <p>If I ask “What if it’s sunny instead?” in the same chat, I might get a suggestion to bring sunglasses even though I didn’t mention a walk this time. The app can include my earlier question and the umbrella reply, so the model still has the walk in its context.</p>
           <p>If I start a fresh chat with just “What if it’s sunny instead?” I’ve left out what the weather was like and what I’m planning to do outside.</p>
-          <p>If I ask how much rain my garden needs, I might get advice about watering the tomatoes. The model uses the same weights for that question as it did for my walk, but the context changes which answer makes sense. An umbrella is a good suggestion for my walk and a lousy one for my garden.</p>
+          <p>If I ask how much rain my garden needs, I might get advice about watering the tomatoes. The model uses the same learned weights it used for my walk and calculates new attention weights for the garden question. An umbrella is a good suggestion for my walk and a lousy one for my garden.</p>
           <details>
             <summary>What carries over to another chat?</summary>
-            <p>A chat app can send earlier messages with the next request, and the server may be able to reuse some of the work it did processing them. Some apps can also retrieve saved details from another chat and add them to the prompt. Either way, the model has more information to work with, and its weights can stay the same.</p>
+            <p>A chat app can send earlier messages with the next request, and the server may be able to reuse some of the work it did processing them. Some apps can also retrieve saved details from another chat and add them to the prompt. Either way, the model has more information to work with, and its learned weights can stay the same.</p>
           </details>
         </section>
       </section>
@@ -765,8 +1582,10 @@
       <aside class="sources" aria-label="About this example">
         <details>
           <summary>Sources and assumptions</summary>
-          <p>Table 3 in Meta’s <a href="https://arxiv.org/html/2407.21783v3">The Llama 3 Herd of Models</a> lists the number of values per token under “Model Dimension.” The 8B and 70B labels refer to the approximate number of parameters in each model, in billions.</p>
-          <p>OpenAI’s <a href="https://github.com/openai/gpt-2/blob/master/src/model.py#L736-L782">GPT-2 implementation</a> shows how a model can learn separate token and position tables, add the two rows and reuse the token table to score possible next tokens. The sample model’s numbers are illustrative. The worked example follows the first vector component of the vector for “an” through a single attention mix and one calculation in the feed-forward network. To keep the arithmetic short, the example uses the mix directly as the adjustment and leaves out normalization, a step that controls the scale of the numbers.</p>
+          <p>Table 3 in Meta’s <a href="https://arxiv.org/html/2407.21783v3">The Llama 3 Herd of Models</a> lists the layer count under “Layers” and the number of values per token under “Model Dimension.” The 8B and 70B labels refer to the approximate number of parameters in each model, in billions.</p>
+          <p>Meta’s <a href="https://github.com/meta-llama/llama3/blob/main/llama/model.py#L208-L246">Llama 3 code</a> creates a separate set of weights for each Transformer layer. The <a href="https://arxiv.org/pdf/1909.11942#page=4">ALBERT paper</a> explains how layers can share weights. Table 1 lists the 12 layers in ALBERT-base.</p>
+          <p>OpenAI’s <a href="https://github.com/openai/gpt-2/blob/master/src/model.py#L133-L158">GPT-2 implementation</a> shows how a model can learn separate token and position tables, add the two rows and reuse the token table to score possible next tokens. The <a href="https://github.com/openai/gpt-2/blob/master/src/model.py#L111-L119">code for one layer</a> shows where the model adds the adjustments from attention and the feed-forward network to the temporary vector. I picked the numbers in the sample model to illustrate the calculations for “It’s” and “an.” The example uses one attention head, takes its result directly as the adjustment and leaves out normalization, a step that controls the scale of the numbers.</p>
+          <p>For the seven tokens in the rain story, I’ve counted the six predictions with a next token in the story to check against. The program gives each prediction equal weight in the average. The PyTorch documentation shows how <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html">cross-entropy loss</a> can be calculated separately for each prediction or averaged across predictions.</p>
           <p>Meta’s <a href="https://huggingface.co/facebook/opt-350m/blob/main/config.json">OPT-350M configuration</a> lists the two vector sizes. The <a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/opt/modeling_opt.py#L805-L809">Hugging Face implementation of OPT</a> shows where the model converts the token vector before adding the position vector. PyTorch explains <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html">how the number of inputs and outputs determines the size of the weight matrix</a>.</p>
           <p>The Hugging Face course covers <a href="https://huggingface.co/learn/llm-course/chapter1/6">why decoder-only Transformers are common for text generation</a>. Its documentation explains <a href="https://huggingface.co/docs/transformers/en/model_doc/gpt2">how the number of positions limits the length of a sequence in GPT-2</a> and <a href="https://huggingface.co/docs/transformers/main/pad_truncation">how software can shorten a long input</a>. The examples with 1,000 and 2,000 positions illustrate two possible training setups.</p>
           <p>Qwen lists the <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B">total and active parameter counts for Qwen3-30B-A3B</a>. The breakdown uses the dimensions in its <a href="https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/main/config.json">configuration</a> and the shapes of the weights in the <a href="https://github.com/huggingface/transformers/blob/v4.51.3/src/transformers/models/qwen3_moe/modeling_qwen3_moe.py">Transformers implementation</a>. Each row is rounded separately. Qwen uses rotary position embeddings, so it has no learned position table to count.</p>
@@ -793,6 +1612,6 @@
     </template>
     <span id="copy-status" class="announcement" role="status"></span>
     <script src="script.js"></script>
-    <script src="language-model.js?v=17"></script>
+    <script src="language-model.js?v=22"></script>
   </body>
 </html>
